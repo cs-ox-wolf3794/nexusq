@@ -1,1 +1,1 @@
-{"generated":"2026-12-07T18:21:30.438Z","status":"degraded","coreFailures":[],"enrichmentIssues":[{"source":"NexSI","detail":"0 source issues; 2 companies with evidence-source issues; see per-company coverage and evidence status"}],"note":"Source freshness is assessed separately from successful retrieval. No guarantee of real-time prices."}
+{"generated":"2026-12-07T19:45:11.081Z","status":"degraded","coreFailures":[],"enrichmentIssues":[],"note":"Source freshness is assessed separately from successful retrieval. No guarantee of real-time prices."}
