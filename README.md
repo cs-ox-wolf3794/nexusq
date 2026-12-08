@@ -1,4 +1,4 @@
-# NexusQ 2.1.3
+# NexusQ 2.1.4
 
 [![CI](https://github.com/cs-ox-wolf3794/nexusq/actions/workflows/ci.yml/badge.svg)](https://github.com/cs-ox-wolf3794/nexusq/actions/workflows/ci.yml)
 [![Scheduled data refresh](https://github.com/cs-ox-wolf3794/nexusq/actions/workflows/scheduled-refresh.yml/badge.svg)](https://github.com/cs-ox-wolf3794/nexusq/actions/workflows/scheduled-refresh.yml)
@@ -6,7 +6,7 @@
 
 **Market intelligence for capital markets — by Gygante Quantitative Systems.**
 
-[Open NexusQ](https://nexus.gygante.com) · [2.1.3 release notes](CHANGELOG.md#213--2026-11-23) · [Changelog and earlier milestones](CHANGELOG.md)
+[Open NexusQ](https://nexus.gygante.com) · [2.1.4 release notes](CHANGELOG.md#214--2026-12-08) · [Changelog and earlier milestones](CHANGELOG.md)
 
 NexusQ connects company returns, energy exposure and economic context in one research workspace. It helps analysts inspect the estimated energy contribution to a stock move, other modeled factors, the unexplained remainder and the supporting disclosures. Estimates, confirmed disclosures and possible explanations are explicitly separated.
 

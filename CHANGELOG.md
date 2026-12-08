@@ -1,5 +1,43 @@
 # NexusQ releases
 
+## 2.1.4 — 2026-12-08
+
+Faster repeat loads, steadier charts during data refreshes, a corrected signal estimator and more reliable unattended publishing. Free sources, hosting and attribution models are unchanged.
+
+### Faster and steadier
+
+- Data loads incrementally. After the first visit, the app downloads only the files whose checksums changed since the last publication. Those files are cached by the browser under their content hash; only the publication manifest is always fetched fresh. An unchanged refresh no longer recomputes or redraws the analysis.
+- Chart zoom is kept across automatic data refreshes. Selecting different series or a different transform still resets it.
+- Analytics no longer recalculate every minute. They update only when the data changes or a time gate changes outcome, such as model eligibility, positioning freshness or the display exchange rate expiring.
+- A smaller application bundle: charts now include only the chart types the app uses, and the Norwegian dictionary loads only when Bokmål is selected.
+- An optional data file that fails on first load now leaves that panel empty with its message instead of blocking the whole dashboard. Required files and later refresh failures still surface as before.
+- Consolidated the color tokens into a single source. The light and dark correlation heatmap ramp now comes from theme tokens instead of fixed colors. Rendered colors, radii and layout are unchanged.
+
+### Signal methodology (engine 2026-12-08.1)
+
+- Dislocation z-scores no longer include the current observation in their own baseline. Including it shrank extreme readings toward zero. The baseline is now the preceding 252 observations.
+- Inventory divergence compares the current week with the same window in prior years by elapsed time, fixing peer selection around the turn of the year.
+- Correlation-regime shifts compute the short and long correlations on one shared return basis, so a basis switch can no longer register as a regime change.
+- Signals are always evaluated at an explicit as-of date.
+- The event-study backtest was rerun with unchanged thresholds, and the before/after results are in the Methodology change log. Dislocation episodes went from 577 to 582. The severity ordering held: extreme dislocations moved on 69.2% of occasions (n=13), against 71.4% (n=14) before. The 60-observation mean move is +2.32% (95% CI 0.52–4.21%), against +2.16% (0.39–4.00%) before. Momentum and correlation-regime results are unchanged; their aggregate hit rates remain near baseline, as previously published.
+
+### Unattended publishing
+
+- Quote and full refreshes now run in separate queues, so a five-minute quote check can no longer displace a waiting full refresh. Overlapping runs publish without conflicts: each re-applies only its own changed files onto the latest published data, rebuilds and validates the manifest, and retries the push with backoff. It never force-pushes.
+- Deployments queue instead of cancelling each other, so a later publication can no longer interrupt one in progress.
+- The Cloudflare backup now cancels a refresh run stuck in the queue before dispatching a replacement. An optional alert webhook reports failures and stale quotes at most once every 30 minutes.
+- A new secondary series that is unavailable on its first fetch no longer fails the run; a missing core series still does. Health status no longer treats staleness-only flags as failures.
+- The reviewed exchange-calendar range (2026–2028) is defined in one place. A test fails 12 months before coverage ends.
+- Workflow actions are pinned to exact commits and kept current by Dependabot. The Python PDF reader installs from a hash-pinned requirement.
+
+### Validation
+
+- 327 tests, type checks, lint, the production build and a new CI coverage floor pass.
+- Browser checks covered the overlay chart, correlation matrix, Norwegian translations, both themes and a 375px phone layout with no horizontal scroll or console errors.
+- Concurrent publishing was simulated locally for overlapping runs, rejected pushes and deleted files.
+- The refresh workflow file was invalid in the first push of this release: an unquoted `:all:` in the pip command broke the YAML. It reached only the feature branch, never production, and is fixed.
+- Not yet verified in production: the first automatic publications through the new path, deploy queuing, and the redeployed backup watchdog. This entry will be updated with those run links.
+
 ### 24 November — reviewed disclosure summaries restored
 
 - Reverified 11 original SEC filings and earnings releases for AMD, AMZN, AAPL, INTU, NVDA, PYPL, PDD and SNDK. All readable text exactly matches the archived documents used for the original reviews; changed page markup caused the warnings. Registered the reviewed visible-text fingerprints for all eleven sources, bringing coverage to all 24 reviewed documents. Each match still requires the exact source URL and full reviewed text; no corrected financial figure or changed announcement is accepted automatically.
