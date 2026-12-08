@@ -73,7 +73,8 @@ jobs:
         id: prepare
         if: steps.scope.outputs.mode == 'full' && steps.verify.outcome == 'success'
         continue-on-error: true
-        run: python -m pip install --require-hashes --only-binary=:all: -r scripts/requirements-refresh.txt
+        # Quoted: an unquoted ":all: " is a YAML key separator and invalidates the file.
+        run: "python -m pip install --require-hashes --only-binary=:all: -r scripts/requirements-refresh.txt"
       - name: Refresh validated analytical snapshot
         id: data
         if: steps.scope.outputs.mode == 'full' && steps.verify.outcome == 'success' && steps.prepare.outcome == 'success'
