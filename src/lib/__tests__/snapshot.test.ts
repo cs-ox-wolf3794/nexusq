@@ -42,16 +42,42 @@ describe("hash-addressed incremental loading", () => {
     }
   });
   it("renders the core dashboard on first load when an optional enrichment is unavailable", async () => {
-    setup(false, false, { "impact.json": "{}" }, ["impact.json"]);
+    setup(false, false, { "cot.json": "{}" }, ["cot.json"]);
     const snapshot = await loadSnapshot();
-    expect(snapshot.impact).toBeNull();
+    expect(snapshot.cot).toBeNull();
     expect(snapshot.seriesMap.has("BRENT")).toBe(true);
   });
   it("keeps the previous snapshot whole when an optional file fails on a later poll", async () => {
     setup();
     const first = await loadSnapshot();
-    setup(false, false, { "impact.json": "{}" }, ["impact.json"]);
-    await expect(loadSnapshot(first)).rejects.toThrow(/impact\.json/);
+    setup(false, false, { "cot.json": "{}" }, ["cot.json"]);
+    await expect(loadSnapshot(first)).rejects.toThrow(/cot\.json/);
+  });
+});
+
+describe("deferred files load only when a screen asks for them", () => {
+  const fetchedNames = (fetcher: ReturnType<typeof setup>) => fetcher.mock.calls.map(([url]) => url.split("data/")[1].split("?")[0]);
+  const impact = JSON.stringify({ generated: "x", companies: [], countries: [], oilAnnual: [], oilAnnualSource: "FRED", worldGdp: [] });
+  it("skips impact.json until requested, then fetches only that file on the same revision", async () => {
+    let fetcher = setup(false, false, { "impact.json": impact });
+    const first = await loadSnapshot();
+    expect(fetchedNames(fetcher)).not.toContain("impact.json");
+    expect(first.impact).toBeUndefined();
+    fetcher = setup(false, false, { "impact.json": impact });
+    const withImpact = await loadSnapshot(first, new Set(["impact.json"]));
+    expect(fetchedNames(fetcher).sort()).toEqual(["impact.json", "manifest.json"]);
+    expect(withImpact.impact?.oilAnnualSource).toBe("FRED");
+    expect(withImpact.seriesMap).toBe(first.seriesMap);
+    fetcher = setup(false, false, { "impact.json": impact });
+    expect(await loadSnapshot(withImpact, new Set(["impact.json"]))).toBe(withImpact);
+  });
+  it("marks a first-requested deferred file unavailable instead of failing the refresh", async () => {
+    setup(false, false, { "impact.json": impact });
+    const first = await loadSnapshot();
+    setup(false, false, { "impact.json": impact }, ["impact.json"]);
+    const next = await loadSnapshot(first, new Set(["impact.json"]));
+    expect(next.impact).toBeNull();
+    expect(next.catalog).toBe(first.catalog);
   });
 });
 

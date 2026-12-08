@@ -112,8 +112,8 @@ describe('Personal preferences and verified next checkpoints',()=>{
 describe('Energy research discovery and display names',()=>{
   it('connects every curated question to an existing workspace and published data',()=>{
     for(const q of RESEARCH_QUESTIONS){expect(WORKSPACES[q.route.page].views.some(v=>v.id===q.route.view)).toBe(true);expect(questionAvailable(q,fixture)).toBe(true);if(q.anchor)expect(SECTION_ROUTES[q.anchor]).toEqual(q.route);}
-    expect(readWorkspace('')).toEqual({page:'home',view:''});
-    expect(readWorkspace('#s=BRENT&t=index').page).toBe('dashboard');
+    expect(readWorkspace('')).toEqual({page:'today',view:''});
+    expect(readWorkspace('#s=BRENT&t=index').page).toBe('markets');
   });
   it('finds natural energy questions and honors source availability',()=>{
     for(const query of ['natural gas','power costs','energy equities','inventories'])expect(RESEARCH_QUESTIONS.some(q=>matchesResearchQuery(query,q.title+' '+q.detail+' '+q.keywords))).toBe(true);
@@ -124,7 +124,7 @@ describe('Energy research discovery and display names',()=>{
   it('offers working stock, capital-market and earnings shortcuts alongside energy research',()=>{
     for(const topic of RESEARCH_TOPICS)expect(RESEARCH_QUESTIONS.some(q=>questionAvailable(q,fixture)&&matchesResearchQuery(topic,q.title+' '+q.detail+' '+q.keywords))).toBe(true);
     const capital=RESEARCH_QUESTIONS.filter(q=>matchesResearchQuery('capital markets',q.title+' '+q.detail+' '+q.keywords));
-    expect(capital.some(q=>q.route.page==='nexsi'&&q.route.view==='screen')).toBe(true);
+    expect(capital.some(q=>q.route.page==='companies'&&q.route.view==='screen')).toBe(true);
     expect(capital.some(q=>q.anchor==='nexsi-company-brief')).toBe(true);
     const rates=capital.find(q=>q.id==='rates-inflation')!;
     expect(rates.extra?.t).toBe('raw');

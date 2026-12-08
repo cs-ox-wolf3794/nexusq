@@ -1,14 +1,39 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+
+/** Emits sw.js at build time with the shell precache list (index.html, the entry
+ *  chunk + CSS, fonts, icons). Lazy chunks are cached on first use. The worker is
+ *  only registered in production builds (see main.tsx). */
+function serviceWorker(): Plugin {
+  return {
+    name: 'nexusq-service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const entry = Object.values(bundle).filter((f) => f.type === 'chunk' && f.isEntry).map((f) => f.fileName)
+      const css = Object.values(bundle).filter((f) => f.type === 'asset' && f.fileName.endsWith('.css')).map((f) => f.fileName)
+      const statics = ['icons/icon-192.png', 'icons/icon-512.png', 'nexusq.svg', 'manifest.webmanifest',
+        'fonts/IBMPlexSans-Regular.woff2', 'fonts/IBMPlexSans-SemiBold.woff2', 'fonts/IBMPlexMono-Regular.woff2']
+      const precache = ['index.html', ...entry, ...css, ...statics]
+      const version = createHash('sha256').update(precache.join('|')).digest('hex').slice(0, 12)
+      const source = readFileSync(new URL('./src/sw/sw.template.js', import.meta.url), 'utf8')
+        .replace('__VERSION__', version).replace('__PRECACHE__', JSON.stringify(precache))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
 
 // Base path is "/" for the custom domain (nexus.gygante.com) and local dev.
 // A sub-path host (e.g. a GitHub Pages project site) would set NEXUSQ_BASE="/<repo>/";
 // the current deploy workflow does not need to.
 export default defineConfig({
   base: process.env.NEXUSQ_BASE ?? '/',
-  plugins: [react()],
+  plugins: [react(), serviceWorker()],
   test: {
+    include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/test/setup.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/lib/**'],

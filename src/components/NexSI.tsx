@@ -123,7 +123,7 @@ export function NexSI({ snapshot, now, mode, symbol, horizon, onSymbol, onHorizo
   const totalOther = move ? move.components.market + move.components.technology + move.components.rates + move.components.baseline : null;
   return <div className="nexsi research-nexsi">
     <header className="workspace-intro investigation-title"><div><p className="eyebrow">{tr("NexSI / Company investigation · ")}{localize(selected.group)}</p><h1>{localize(selected.symbol)} <span title={tr(selected.name)}>{localize(companyName(selected.symbol,selected.name))}</span></h1></div><button className="workspace-button secondary" onClick={onFind} aria-label={tr("Change company")}><span className="change-label">{tr("Change company")}</span><span aria-hidden="true">{tr("⌕")}</span></button></header>
-    <WorkspaceTabs page="nexsi" value={view} onChange={onView}/>
+    <WorkspaceTabs page="companies" value={view} onChange={onView}/>
     <div className="investigation-context">
       <CompanyPrice company={selected} quote={quote} now={now}/>
       <div className="investigation-controls"><label>{tr("Return window")}<select aria-label={tr("Analysis return window")} value={horizon} onChange={e=>{onHorizon(Number(e.target.value));setEventDate('');}}>{localize([1,5,20].map(h=><option key={h} value={h}>{tr(`${h} session${h>1?'s':''}`)}</option>))}</select></label></div>
@@ -132,7 +132,7 @@ export function NexSI({ snapshot, now, mode, symbol, horizon, onSymbol, onHorizo
     <div className="analysis-status-line"><span className="type-label">{tr("Daily attribution")}</span><span>{tr("Completed-session model · ")}{localize(suspended?"Withheld until source checks recover":issue?"Company attribution withheld":move?"Selected-window estimate available":"Selected window unavailable")}</span><button className="text-action" onClick={()=>onView("evidence")}>{tr("Inspect coverage →")}</button></div>
     {localize(suspended&&<ResearchAlert tone="critical" title={tr("Current attribution suspended")} action="Inspect coverage" onAction={()=>onView("evidence")}>{localize(suspended)}</ResearchAlert>)}
     {localize(!suspended&&file.status==='degraded'&&<ResearchAlert title={tr("Source updates incomplete")} action="Inspect coverage" onAction={()=>onView("evidence")}>{tr("Available company models remain visible; retained evidence keeps its original dates.")}</ResearchAlert>)}
-    <WorkspacePanel page="nexsi" id="explain" active={view==='explain'}><section className="card nexsi-detail anchor-target" id="nexsi-company-analysis" aria-label={tr("Selected company analysis")}>
+    <WorkspacePanel page="companies" id="explain" active={view==='explain'}><section className="card nexsi-detail anchor-target" id="nexsi-company-analysis" aria-label={tr("Selected company analysis")}>
 
         {localize(price.change!==null && <p className="nexsi-callout">{tr("Reported price change since the last completed close: ")}{localize(fmt(price.change))}{tr(" (unadjusted; splits or distributions may affect this comparison). Attribution for that newer move awaits complete daily observations.")}</p>)}
         {localize(symbol !== selected.symbol && <p className="nexsi-alert">{tr("⚠ The requested ticker ")}{localize(symbol)}{tr(" is absent from this membership publication. Showing ")}{localize(selected.symbol)}{tr(" instead.")}</p>)}
@@ -168,7 +168,7 @@ export function NexSI({ snapshot, now, mode, symbol, horizon, onSymbol, onHorizo
 </ResearchDisclosure>
         <div className="investigation-next"><div><span className="eyebrow">{tr("Continue the investigation")}</span><p>{tr("Check the disclosures and physical exposure behind this company.")}</p></div><button className="workspace-button secondary" onClick={()=>onView('evidence')}>{tr("Inspect evidence →")}</button><button className="workspace-button secondary" onClick={()=>onView('projects')}>{tr("Projects & power →")}</button></div>
       </section></WorkspacePanel>
-    <WorkspacePanel page="nexsi" id="screen" active={view==='screen'}><aside className="card nexsi-board anchor-target" id="nexsi-screen" aria-label={tr("Company screen")}>
+    <WorkspacePanel page="companies" id="screen" active={view==='screen'}><aside className="card nexsi-board anchor-target" id="nexsi-screen" aria-label={tr("Company screen")}>
         <h2>{tr("Company screen")}</h2><p className="sub">{tr("Latest reported prices are separate from completed-close returns. Sorted by the largest completed-session loss. Select a company to investigate.")}</p>
         <label className="nexsi-label control-group">{tr("Find a company")}<input type="search" value={search} placeholder={tr("Name or ticker")} onChange={e => setSearch(e.target.value)} /></label>
         <label className="nexsi-label control-group">{tr("Universe")}<select aria-label={tr("Universe")} value={scope} onChange={e => setScope(e.target.value)}>{localize(["AI & technology", "All Nasdaq-100", ...new Set(file.companies.map(c => c.group))].map(s => <option key={s} value={s}>{localize(s)}</option>))}</select></label>
@@ -184,12 +184,12 @@ export function NexSI({ snapshot, now, mode, symbol, horizon, onSymbol, onHorizo
           </button>;
         }))}{localize(!companies.length && <p>{tr("No companies match these filters.")}</p>)}</div>
       </aside></WorkspacePanel>
-    <WorkspacePanel page="nexsi" id="projects" active={view==='projects'}><section className="card anchor-target" id="nexsi-projects"><div className="nexsi-section-heading card-head"><div><h2>{tr("Data-center projects & power commitments")}</h2><p className="sub">{tr("Primary-source case studies. Coverage is curated, not an exhaustive project inventory. Capacity and status retain the source's meaning.")}</p></div><label className="nexsi-checkbox"><input type="checkbox" checked={allProjects} onChange={e => setAllProjects(e.target.checked)} />{tr("Show all case studies")}</label></div>
+    <WorkspacePanel page="companies" id="projects" active={view==='projects'}><section className="card anchor-target" id="nexsi-projects"><div className="nexsi-section-heading card-head"><div><h2>{tr("Data-center projects & power commitments")}</h2><p className="sub">{tr("Primary-source case studies. Coverage is curated, not an exhaustive project inventory. Capacity and status retain the source's meaning.")}</p></div><label className="nexsi-checkbox"><input type="checkbox" checked={allProjects} onChange={e => setAllProjects(e.target.checked)} />{tr("Show all case studies")}</label></div>
       {localize(projects.length ? <div className="nexsi-project-grid">{localize(projects.map(p => <Project key={p.id} project={p} snapshot={snapshot} now={now} />))}</div> : <p>{tr("No independently curated facility or power commitment for ")}{localize(selected.symbol)}{tr(" in this release. This does not establish that the company has no data-center exposure. Inspect its filings in Evidence & coverage, or show all case studies to explore the operator side of the supply chain.")}</p>)}
       {localize(file.electricity.issue && <p className="nexsi-foot">{tr("Regional electricity benchmark: ")}{localize(file.electricity.issue)}{tr(". Retained observations, where within 150 days of period end, keep their original dates.")}</p>)}
     </section>
     <CostScenario /></WorkspacePanel>
-    <WorkspacePanel page="nexsi" id="evidence" active={view==='evidence'}><div className="card"><p className="source-entity-name">{tr("Published company name: ")}<strong>{localize(selected.name)}</strong></p><MoveEvidence company={selected} move={move} now={now}/></div><section className="card anchor-target" id="nexsi-overview">
+    <WorkspacePanel page="companies" id="evidence" active={view==='evidence'}><div className="card"><p className="source-entity-name">{tr("Published company name: ")}<strong>{localize(selected.name)}</strong></p><MoveEvidence company={selected} move={move} now={now}/></div><section className="card anchor-target" id="nexsi-overview">
       <div className="card-head"><h2>{tr("AI stocks — energy & capital markets")}</h2><Freshness date={file.factors.find(f => f.symbol === "SPY")?.asOf} /></div>
       <p className="sub">{tr("Trace stock moves through the market, energy prices and company evidence. Explore the data-center projects behind the exposure.")}</p>
       <div className="kpi-strip nexsi-stats">

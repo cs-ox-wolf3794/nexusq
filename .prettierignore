@@ -1,0 +1,9 @@
+dist/
+coverage/
+public/data/
+node_modules/
+docs/
+plans/
+src/lib/locales/
+*.md
+package-lock.json

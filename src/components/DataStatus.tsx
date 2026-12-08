@@ -33,7 +33,7 @@ export function DataStatus({ snapshot, now, error }: { snapshot: Snapshot | null
     <details>
       <summary>{tr("Inspect sources, observation dates and quality checks")}</summary>
       {localize(health?.enrichmentIssues.length ? <ul>{localize(health.enrichmentIssues.map((issue, i) => <li key={i}>{localize(issue.source)}{tr(": ")}{localize(issue.detail)}</li>))}</ul> : null)}
-      <div className="table-wrap"><table className="beta-table">
+      <div className="table-wrap" tabIndex={0}><table className="beta-table">
         <thead><tr><th>{tr("Series / source")}</th><th>{tr("Observation period through")}</th><th>{tr("Last successful retrieval")}</th><th>{tr("Status")}</th></tr></thead>
         <tbody>{localize(catalog.series.map((entry) => {
           const s = seriesMap.get(entry.id)!;
@@ -83,7 +83,7 @@ export function QuotePanel({ snapshot, now }: { snapshot: Snapshot | null; now: 
     }))}</div>
     <details className="company-quotes">
       <summary>{tr("Inspect company quotes")}</summary>
-      <div className="table-wrap"><table className="beta-table">
+      <div className="table-wrap" tabIndex={0}><table className="beta-table">
         <thead><tr><th>{tr("Instrument")}</th><th>{tr("Quote")}</th><th>{tr("Observed at")}</th><th>{tr("Status")}</th></tr></thead>
         <tbody>{localize(Object.values(file.quotes).filter((quote) => !isEnergyQuote(quote.id) && !["XLE", "ICLN", "TAN", "GOLD"].includes(quote.id)).map((quote) => <tr key={quote.id}>
           <td>{localize(quote.name)}{tr(" (")}{localize(quote.symbol)}{tr(")")}</td><td><Money value={quote.price} unit={quote.currency}/></td><td>{localize(stamp(quote.observedAt))}</td><td>{localize(quoteStatus(quote, now).label)}</td>

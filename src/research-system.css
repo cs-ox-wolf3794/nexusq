@@ -85,7 +85,7 @@ button,input,select { font-family: inherit; }
 .company-price.compact { grid-column: 1 / -1; border-block: 1px solid var(--gridline); padding-block: 8px; margin-block: 4px; }
 .company-price.compact>strong { font: 1rem var(--font-number); }
 .investigation-context>.company-price { flex: 1; }
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .research-nexsi .investigation-context { flex-direction: column; align-items: stretch; }
   .research-nexsi .investigation-controls>label { flex-direction: row; align-items: center; justify-content: space-between; }
 }
@@ -143,10 +143,10 @@ button,input,select { font-family: inherit; }
 .activity-center>header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; border-bottom: 1px solid var(--gridline); position: sticky; top: 0; z-index: 1; background: var(--surface-1); }.activity-center h2 { font-size: 1.3125rem; font-weight: 500; margin: 5px 0 0; letter-spacing: -.4px; }.activity-content { padding: 20px; }.activity-content>section+section { margin-top: 28px; }.section-label { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--gridline); font-size: 0.875rem; color: var(--text-secondary); }.section-label b { font-weight: 400; }.section-label small { font: 0.875rem var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--text-muted); }.quiet-status { border-left: 2px solid var(--baseline); padding: 10px; font-size: 0.875rem; line-height: 1.6; color: var(--text-secondary); }.activity-list { list-style: none; margin: 0; padding: 0; }.activity-list li { display: flex; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--gridline); }.activity-list strong { font-size: 0.875rem; font-weight: 600; }.activity-list p { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65; margin: 4px 0; }.activity-list time { color: var(--text-muted); font: 0.875rem var(--font-number); }
 .footer { color: var(--text-muted); }.app-shell .footer { margin-top: 30px; }.footer-brand { font-family: var(--font-ui); letter-spacing: .2px; }
 @media (min-width: 1600px) { :root { --rail-width: 196px; }.app-workarea { padding-inline: 30px; } }
-@media (max-width: 1200px) {
+@media (max-width: 1100px) {
   :root { --rail-width: 170px; }.workspace-tools { gap: 5px; }.search-trigger kbd { display: none; }.session-clock { gap: 8px; }.session-clock a { display: none; }.connected-investigation { grid-template-columns: minmax(0,1fr) minmax(0,.9fr); gap: 12px; }.bridge-row { grid-template-columns: minmax(80px,38%) minmax(0,1fr) 65px; gap: 7px; padding-inline: 5px; }.bridge-value { font-size: 0.875rem; }.bridge-label strong { font-size: 0.875rem; }.bridge-label small { font-size: 0.875rem; }.parameter-interval { grid-template-columns: 1fr; }.parameter-interval small { grid-column: auto; }.research-nexsi .investigation-controls { flex-direction: row; }.research-nexsi .nexsi-metrics strong { font-size: 1.4375rem; }.system-trigger>span { display: none; }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .app-rail { padding: 10px 20px; gap: 18px; }.workspace-nav { margin-left: auto; gap: 4px; }.workspace-nav button { min-height: 36px; padding: 8px 9px; }.nav-index { display: none; }.rail-brand { font-size: 1.1875rem; }.rail-brand small { font-size: 0.875rem; }
   .app-workarea { padding-inline: 20px; }.workspace-topbar { min-height: 65px; margin-bottom: 8px; }.session-clock { font-size: 0.875rem; }.workspace-location>.eyebrow { font-size: 0.875rem; }.research-nexsi .investigation-controls>label { flex-direction: row; }
   .connected-investigation { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }.research-nexsi .nexsi-metrics strong { font-size: 1.3125rem; }.investigation-clocks { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 10px; }.investigation-clocks>.timestamp:nth-child(3) { border-left: 0; padding-left: 0; }.timestamp { gap: 2px; }
@@ -230,7 +230,7 @@ body { font-size: var(--type-body); }
 .search-result-open { font-size: .8125rem; color: var(--accent-deep); }
 .search-foot { margin: 0; padding-top: 14px; line-height: 1.6; background: var(--surface-1); }
 .source-entity-name { font-size: .875rem; color: var(--text-secondary); overflow-wrap: anywhere; }
-@media (max-width: 1200px) and (min-width: 1001px) { .connected-investigation { grid-template-columns: minmax(0,1fr); } }
+@media (min-width: 1101px) and (max-width: 1280px) { .connected-investigation { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 760px) {
   .workspace-location { width: 100%; }.workspace-tools { width: 100%; justify-content: space-between; }
   .app-shell input:not([type=checkbox]):not([type=range]),.app-shell select { font-size: 1rem; min-height: 44px; }
@@ -256,7 +256,7 @@ body { font-size: var(--type-body); }
   .search-results { overflow: visible; padding-right: 0; }
   .search-foot { margin-top: 12px; }
 }
-@media (min-width: 481px) and (max-width: 1000px) { .anchor-target { scroll-margin-top: 112px; } }
+@media (min-width: 481px) and (max-width: 1100px) { .anchor-target { scroll-margin-top: 112px; } }
 @media (max-width: 480px) {
   .anchor-target { scroll-margin-top: 120px; }
   .bridge-value { font-size: .875rem; }.bridge-value small { padding-left: 3px; }
@@ -270,7 +270,7 @@ body { font-size: var(--type-body); }
 .rail-principle dt { font-size: .875rem; color: var(--text-primary); font-weight: 500; }
 .rail-principle dd { font-size: .875rem; line-height: 1.5; color: var(--text-secondary); margin: 3px 0 0; }
 .rail-principle .text-action { font-size: .875rem; line-height: 1.45; margin-top: 12px; }
-@media (min-width: 1001px) { .app-rail { overflow-y: auto; }.workspace-nav { flex-shrink: 0; } }
+@media (min-width: 1101px) { .app-rail { overflow-y: auto; }.workspace-nav { flex-shrink: 0; } }
 
 /* Separate current futures context from the dated analytical observations. */
 .energy-quotes { margin: 24px 0; }
@@ -297,6 +297,6 @@ body { font-size: var(--type-body); }
 .energy-source-details p { margin: 0; }
 .energy-schedule { font-size: .875rem; line-height: 1.6; color: var(--text-secondary); margin-top: 18px; }
 .nexsum-official-heading { margin: 24px 0 12px; font-size: 1rem; }
-@media(max-width: 1000px) { .energy-quote-grid { grid-template-columns: minmax(0,1fr); }.energy-quote-state { min-height: 0; } }
+@media (max-width: 1100px) { .energy-quote-grid { grid-template-columns: minmax(0,1fr); }.energy-quote-state { min-height: 0; } }
 
 .energy-source-details a { color: var(--accent); }

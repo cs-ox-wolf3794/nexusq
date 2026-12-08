@@ -1,4 +1,4 @@
-# NexusQ 2.1.4
+# NexusQ 3.1
 
 [![CI](https://github.com/cs-ox-wolf3794/nexusq/actions/workflows/ci.yml/badge.svg)](https://github.com/cs-ox-wolf3794/nexusq/actions/workflows/ci.yml)
 [![Scheduled data refresh](https://github.com/cs-ox-wolf3794/nexusq/actions/workflows/scheduled-refresh.yml/badge.svg)](https://github.com/cs-ox-wolf3794/nexusq/actions/workflows/scheduled-refresh.yml)
@@ -6,11 +6,11 @@
 
 **Market intelligence for capital markets — by Gygante Quantitative Systems.**
 
-[Open NexusQ](https://nexus.gygante.com) · [2.1.4 release notes](CHANGELOG.md#214--2026-12-08) · [Changelog and earlier milestones](CHANGELOG.md)
+[Open NexusQ](https://nexus.gygante.com) · [3.1.1 release notes](CHANGELOG.md#311--2026-12-08) · [Changelog and earlier milestones](CHANGELOG.md)
 
 NexusQ connects company returns, energy exposure and economic context in one research workspace. It helps analysts inspect the estimated energy contribution to a stock move, other modeled factors, the unexplained remainder and the supporting disclosures. Estimates, confirmed disclosures and possible explanations are explicitly separated.
 
-**NexusQ 2.1 builds on the official 2.0 release.** It keeps the existing free infrastructure and analytical capabilities, with a connected investigation experience and a shared design system across desktop, tablet and mobile. Product release status is not a guarantee of source completeness, causal attribution, forecast accuracy or a market-data service level.
+**NexusQ 3.0 is a new layout and design system on the 2.x analytics.** Five workspaces: **Today** (market temperature, your markets, top signals, insights), **Markets** (every market, each with a price, range, projection, signals and exposure sheet, plus Compare), **Companies** (connected investigations), **Alerts** (signals with per-family track records) and **Me** (watchlist, saved views, settings, data status, methods). The app can be installed and opens offline with the last verified data. 3.1 adds filters (market groups, alert severity and family), tabbed market sheets, expandable alert rows and shorter pages; 3.1.1 widens the Markets list and strengthens hover states and panel contrast. Links from earlier versions open the equivalent view. Free infrastructure and data sources are unchanged. Product release status is not a guarantee of source completeness, causal attribution, forecast accuracy or a market-data service level.
 
 ## Current energy quotes and official history
 
@@ -90,7 +90,7 @@ Saved views and activity history are stored in the current browser, not a user a
 - **Sovereign exposure:** cycle-controlled GDP/oil associations, sample sizes, correlations and World Bank energy-trade context; fiscal-year mismatches are withheld where applicable.
 - **Forecasts and trust controls:** damped-drift uncertainty fans, dated external projections, source-aware QC, a daily signal/forecast ledger, coherent checksummed publications and visible failure states.
 
-Nexus Model, Nexus Scenario, Nexus Portfolio and Nexus Agent remain planned workspaces; their broader roadmap capabilities are not claimed as shipped features of 2.1.
+Nexus Model, Nexus Scenario, Nexus Portfolio and Nexus Agent remain planned workspaces; their broader roadmap capabilities are not claimed as shipped features of 3.0.
 
 ### Architecture
 
@@ -237,9 +237,9 @@ Guidance states distinguish quantitative, qualitative and limited outlooks, with
 
 ### Checks and release history
 
-Use Node.js 22 for the supported workflow. Run `npm test`, `npm run lint`, `npm run data:validate` and `npm run build` before publication. Membership-PDF integration checks also use the Python reader described above. The 2.1 release baseline includes 252 regression tests across 27 files; the CI result is authoritative as tests evolve. Browser checks cover desktop, tablet and 375-pixel phone layouts, connected investigation controls, timestamps, alerts and notifications.
+Use Node.js 22 for the supported workflow. Run `npm test`, `npm run lint`, `npm run format:check`, `npm run data:validate` and `npm run build` before publication. `npx playwright test` builds nothing itself: run it after `npm run build`. It serves `dist/` with `vite preview` and checks every route at 375px and 1280px in both themes, covering horizontal overflow, console errors and axe accessibility. Install the browser once with `npx playwright install chromium`. Membership-PDF integration checks also use the Python reader described above. The 2.1 release baseline includes 252 regression tests across 27 files; the CI result is authoritative as tests evolve. Browser checks cover desktop, tablet and 375-pixel phone layouts, connected investigation controls, timestamps, alerts and notifications.
 
-See [CHANGELOG.md](CHANGELOG.md) for the 2.1 and 2.0 changes and a commit-linked history of earlier work. Older milestones are summarized as untagged development history, not invented prior releases. Analytical engine versions are separate from the product's 2.1.0 version.
+See [CHANGELOG.md](CHANGELOG.md) for the 3.0, 2.1 and 2.0 changes and a commit-linked history of earlier work. Older milestones are summarized as untagged development history, not invented prior releases. Analytical engine versions are separate from the product's 3.0.0 version.
 
 The bundled IBM Plex fonts retain their [Open Font License](public/fonts/IBM-Plex-OFL.txt). Data-provider and redistribution requirements continue to apply; free access does not by itself confer redistribution rights.
 

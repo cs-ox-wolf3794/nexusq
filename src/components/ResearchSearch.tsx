@@ -7,14 +7,14 @@ import { companyName } from '../lib/display-names';
 export type NavigateResearch=(route:WorkspaceRoute,extra?:Record<string,string|null>,anchor?:string)=>void;
 type Result={key:string;group:string;label:string;detail:string;route:WorkspaceRoute;extra?:Record<string,string|null>;anchor?:string};
 const TOOLS:Result[]=[
-  {key:'brief',group:'Workspaces & tools',label:'NexSum daily brief',detail:'Key insights, watchlist, next checkpoints and research tasks',route:{page:'home',view:''}},
-  {key:'moves',group:'Workspaces & tools',label:'Explain a company move',detail:'NexSI · stock returns, estimated energy impact, company evidence',route:{page:'nexsi',view:'explain'}},
-  {key:'screen',group:'Workspaces & tools',label:'Screen companies',detail:'Nasdaq-100 · company search, largest drops, industry groups',route:{page:'nexsi',view:'screen'}},
-  {key:'power',group:'Workspaces & tools',label:'Test an electricity-price scenario',detail:'Data centers, power contracts and operating costs',route:{page:'nexsi',view:'projects'},anchor:'nexsi-power-scenario'},
-  {key:'compare',group:'Workspaces & tools',label:'Compare energy and macro markets',detail:'Overlay, correlations, forecasts, currencies, inflation',route:{page:'dashboard',view:'compare'}},
-  {key:'impact',group:'Workspaces & tools',label:'Explore equity and sovereign exposure',detail:'Energy beta, GDP sensitivity and hypothetical shocks',route:{page:'dashboard',view:'impact'}},
-  {key:'validate',group:'Workspaces & tools',label:'Check signal validation',detail:'Historical evidence, event studies and null results',route:{page:'dashboard',view:'validation'}},
-  {key:'sources',group:'Workspaces & tools',label:'Inspect data sources and methods',detail:'Freshness, quality checks, coverage and methodology',route:{page:'methodology',view:''}},
+  {key:'brief',group:'Workspaces & tools',label:'NexSum daily brief',detail:'Key insights, watchlist, next checkpoints and research tasks',route:{page:'today',view:''}},
+  {key:'moves',group:'Workspaces & tools',label:'Explain a company move',detail:'NexSI · stock returns, estimated energy impact, company evidence',route:{page:'companies',view:'explain'}},
+  {key:'screen',group:'Workspaces & tools',label:'Screen companies',detail:'Nasdaq-100 · company search, largest drops, industry groups',route:{page:'companies',view:'screen'}},
+  {key:'power',group:'Workspaces & tools',label:'Test an electricity-price scenario',detail:'Data centers, power contracts and operating costs',route:{page:'companies',view:'projects'},anchor:'nexsi-power-scenario'},
+  {key:'compare',group:'Workspaces & tools',label:'Compare energy and macro markets',detail:'Overlay, correlations, forecasts, currencies, inflation',route:{page:'markets',view:'compare'}},
+  {key:'impact',group:'Workspaces & tools',label:'Explore equity and sovereign exposure',detail:'Energy beta, GDP sensitivity and hypothetical shocks',route:{page:'markets',view:'overview',asset:'BRENT'}},
+  {key:'validate',group:'Workspaces & tools',label:'Check signal validation',detail:'Historical evidence, event studies and null results',route:{page:'alerts',view:'validation'}},
+  {key:'sources',group:'Workspaces & tools',label:'Inspect data sources and methods',detail:'Freshness, quality checks, coverage and methodology',route:{page:'me',view:'methods'}},
 ];
 export function ResearchSearch({open,onClose,snapshot,onNavigate}:{open:boolean;onClose:()=>void;snapshot:Snapshot|null;onNavigate:NavigateResearch}){
   const dialog=useRef<HTMLDialogElement>(null),input=useRef<HTMLInputElement>(null),resultsPanel=useRef<HTMLDivElement>(null);
@@ -25,8 +25,8 @@ export function ResearchSearch({open,onClose,snapshot,onNavigate}:{open:boolean;
     const q=query.trim(), match=(text:string)=>matchesResearchQuery(q,text);
     const out:Result[]=[];
     if(q){
-      out.push(...(snapshot?.nexsi?.companies??[]).filter(c=>match(`${c.symbol} ${c.name} ${companyName(c.symbol,c.name)}`)).map(c=>({key:'company:'+c.symbol,group:'Companies',label:`${c.symbol} · ${companyName(c.symbol,c.name)}`,detail:'Company investigation · energy, other factors and evidence',route:{page:'nexsi' as const,view:'explain'},extra:{company:c.symbol,event:null}})));
-      out.push(...(snapshot?.catalog.series??[]).filter(s=>match(`${s.id} ${s.name} ${tr(s.name)} ${s.category}`)).map(s=>({key:'series:'+s.id,group:'Markets',label:s.name,detail:`${s.id} · open the dated market comparison`,route:{page:'dashboard' as const,view:'compare'},extra:{s:s.id,t:'raw',p:'0'}})));
+      out.push(...(snapshot?.nexsi?.companies??[]).filter(c=>match(`${c.symbol} ${c.name} ${companyName(c.symbol,c.name)}`)).map(c=>({key:'company:'+c.symbol,group:'Companies',label:`${c.symbol} · ${companyName(c.symbol,c.name)}`,detail:'Company investigation · energy, other factors and evidence',route:{page:'companies' as const,view:'explain'},extra:{company:c.symbol,event:null}})));
+      out.push(...(snapshot?.catalog.series??[]).filter(s=>match(`${s.id} ${s.name} ${tr(s.name)} ${s.category}`)).map(s=>({key:'series:'+s.id,group:'Markets',label:s.name,detail:`${s.id} · price, range, projection and signals`,route:{page:'markets' as const,view:'overview',asset:s.id},extra:{}})));
     }
     out.push(...RESEARCH_QUESTIONS.filter(r=>questionAvailable(r,snapshot)&&match(`${r.title} ${tr(r.title)} ${r.detail} ${tr(r.detail)} ${r.keywords}`)).map(r=>({key:'question:'+r.id,group:r.group,label:r.title,detail:r.detail,route:r.route,extra:r.extra,anchor:r.anchor})));
     out.push(...TOOLS.filter(t=>!q||match(t.label+' '+tr(t.label)+' '+t.detail+' '+tr(t.detail))));

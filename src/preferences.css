@@ -7,5 +7,5 @@
 .workspace-tools{flex-wrap:wrap}
 .money-value{display:inline-flex;flex-wrap:wrap;column-gap:.28em;max-width:100%;white-space:normal}.money-value>span{white-space:nowrap}
 .currency-notice details{flex-basis:100%;color:var(--text-secondary)}.currency-notice summary{cursor:pointer;font-size:.85rem}.currency-notice details p{margin:8px 0 0}
-@media(max-width:700px){.preferences-dialog{padding:18px}.locale-trigger{font-size:.8rem;padding:6px 8px;min-height:36px}.workspace-tools{gap:6px}.currency-notice{padding:10px 12px}}
-@media(max-width:700px){.workspace-tools>.density-control{display:none}}
+@media (max-width: 760px){.preferences-dialog{padding:18px}.locale-trigger{font-size:.8rem;padding:6px 8px;min-height:36px}.workspace-tools{gap:6px}.currency-notice{padding:10px 12px}}
+@media (max-width: 760px){.workspace-tools>.density-control{display:none}}

@@ -1,5 +1,146 @@
 # NexusQ releases
 
+## 3.1.1 — 2026-12-08
+
+Second round of test-user feedback: four layout and contrast fixes. No analytics, data or URL changes.
+
+- **Markets uses the full width.** On desktop the market list is no longer capped at 760 px. When the list card is at least 720 px wide it gains columns for the 60-observation trend, the 1-year low–high range with the latest value marked, the 1-year change, and the date of the latest value next to the daily change. The 1-year change is in percent for positive price levels, percentage points for rates, and the series' own unit for series that can be zero or negative. "All" shows two group cards side by side in the compact layout. Phones are unchanged.
+- **Clearer hover, focus and press states.** Everything with a "›" (market rows, temperature tiles, watchlist cards, alert rows) now shows a tinted background, a 3 px accent bar on the left, an accent-coloured title, and a chevron that brightens and slides. Keyboard focus shows the same cue, and pressing shows a deeper tint. Motion is off when reduced motion is set.
+- **A shorter Today header.** The top bar already says "Today", so the heading is now the date ("Tuesday, December 8"); screen readers still hear "Today" first. On wide screens the one-line description sits beside the heading, so the header is a single 41 px line at 1600 px wide instead of three stacked lines.
+- **Panels stand apart from the page.** The navigation rail has its own surface, a stronger edge and an accent bar on the current page, in both themes. The market details panel has a lit edge and a deeper shadow; on phones the bottom bar and sheets get the same edge.
+
+Validation: format, types and lint clean; 370 unit tests; 84 Playwright tests (including a new check that Markets fills at least 85% of the content width at 1280 px); Lighthouse mobile Performance 91–92, Accessibility 100, Best practices 100, LCP 3.0 s, CLS 0.022.
+
+## 3.1.0 — 2026-12-08
+
+Changes from the first round of test-user feedback: clickable things look clickable, labels are easier to tell apart, long lists can be filtered, and pages are much shorter. Data, analytics and the signal engine are unchanged from 3.0.0.
+
+### Clearer to use
+
+- **Hover and tap cues.**
+  - Tiles, cards and market rows show a "›" arrow, so they look clickable on phones as well.
+  - On desktop they lift slightly and highlight on hover.
+- **Distinct label types.** Colour, icon and text still appear together, and contrast meets WCAG AA in both themes.
+  - Severity is a solid pill.
+  - Track records are an outlined badge.
+  - Market-temperature bands keep a soft tint.
+  - Signal families and market IDs are plain text tags.
+- **Filters, saved in the link.**
+  - Markets has a group filter: Energy (the default), Commodities, Equities, FX, Macro or All.
+  - Alerts filters by severity and by signal family, and the two combine. Chips show counts, and choices that would show nothing are disabled.
+  - The filter row stays visible while you scroll.
+
+### Shorter pages
+
+Height in screens, phone (375px) → desktop (1280px):
+
+| Page | 3.0 | 3.1 |
+| --- | --- | --- |
+| Today | 5.8 → 3.6 | 3.8 → 3.4 |
+| Markets | long list of five groups | 1.7 → 1.2 |
+| Alerts | 8.7 → 3.7 | 3.7 → 2.2 |
+
+- **Today**
+  - The temperature scores sit in one row on phones, with a single "Inputs through" date.
+  - Top signals and insights swipe sideways on phones.
+  - Three insights are shown by default, with "Show all insights" for the rest.
+  - Each insight's interpretation sits behind "Interpretation and limits".
+  - Research steps and checkpoints are folded into one section.
+- **Market sheet:** the price and chart stay on top. Signals, market state, β to Brent and exposure are now tabs, kept in the link.
+- **Alerts:**
+  - Each signal is a one-line row (severity, subject, family, value) that expands to show the detail, date, track record and actions.
+  - Track records are a single row of badges, with the explanation behind ⓘ.
+- **Phones:** Save view and Copy link become icon buttons in the page header.
+- The market-state chips on Markets are gone. Each energy row now shows its state inline.
+
+### Dark mode
+
+- Deeper page background with a faint light gradient, and cards with a lit top edge.
+- On desktop, a soft glow follows the pointer across tiles and cards.
+  - It is decorative only and never drawn over charts or figures.
+  - It is off for touch, coarse pointers and reduced motion.
+  - It uses one listener, updated at most once per frame.
+
+### Validation
+
+- **Passing:**
+  - type checks, lint and formatting;
+  - 369 unit and component tests: URL filters and tabs, tab keyboard navigation, filter chips, label variants;
+  - 80 Playwright checks: every route at both widths in both themes with axe; new page-length budgets; filter, row and sheet-tab behaviour.
+- **Lighthouse mobile** (three runs): Performance 89–92, Accessibility 100, Best Practices 100.
+  - Layout shift fell from 0.028 in 3.0 to 0.017: loading placeholders now match the loaded size of the hero, watchlist and top signals.
+  - Today's description line stays visible on phones. Hiding it made LCP wait for data.
+
+## 3.0.0 — 2026-12-08
+
+A new layout and design system across phone, tablet and desktop. NexusQ is now organised as five workspaces: **Today, Markets, Companies, Alerts and Me**. It can be installed as an app and opens offline with the last verified data. Data sources, analytics, signal engine 2026-12-08.1, hosting and attribution models are unchanged from 2.1.4.
+
+### New layout
+
+- **Today** opens with *Market temperature*, which shows where Brent, WTI and Henry Hub each sit in their own three-year history. Below it are a swipeable row of your watchlist markets and companies, the three strongest current signals, and the NexSum insights feed. The former full research desk disclosure is removed; its sections now live in their own workspaces.
+- **Markets** lists every market by group (energy, commodities, equities, FX, macro), each with its latest value, daily change and sparkline. Opening a market shows a sheet with:
+  - the price, with a 1Y–All range control and the observed range;
+  - its chart with the P10–P90 fan or external forecast, captioned "not investment advice";
+  - its active signals and, for Brent, WTI and Henry Hub, the market state;
+  - its β to Brent, with an approximate 95% interval;
+  - "Compare with…".
+
+  The equity and sovereign impact boards now sit inside the oil and gas sheets. The cross-asset overlay and correlation matrix are under **Markets → Compare**.
+- **Companies** is the former NexSI investigation, unchanged in method.
+- **Alerts** is a signal inbox grouped by severity. Above it, each signal family has a track-record badge derived only from the published event-study backtest. Badges read *above baseline*, *higher in a small sample*, *no demonstrated edge*, *not yet backtested* or *pending*, and each opens the full validation.
+- **Me** holds the watchlist, saved views, language, currency, theme and density settings, data status and the methodology.
+- Navigation is a bottom tab bar on phones and a left rail from 761px. The top bar is now just the logo, search, one status control and Me.
+- The status control is quiet while every check passes: a dot and "Refreshed N min ago". When a data exception is active, it expands to colour, icon and label.
+- Each screen keeps its main caveat one tap away behind ⓘ. Projection views keep the "not investment advice" caption.
+
+### Links from earlier versions
+
+Every earlier shared link opens the equivalent view:
+
+| Earlier link | Opens |
+| --- | --- |
+| `#s=…` overlay links | Markets → Compare |
+| `&page=methodology` | Me → Methods |
+| NexSum and NexSI links | Today and Companies |
+| Dashboard pulse, compare, impact and validation views | Markets, Markets → Compare, the Brent sheet, Alerts → Track record |
+
+### Design system
+
+- **Radii:** 8px controls, 16px cards, pills.
+- **Buttons:** one component in primary, secondary and ghost styles.
+- **Numbers:** hero figures use tabular IBM Plex Sans at 32–48px; monospace is kept for tables. Changes show ▲/▼ with screen-reader text.
+- **Severity and status:** colour, icon and label together, with text contrast meeting WCAG AA in both themes.
+- **Theme:** dark is the default for new visitors; a saved light preference is kept. The browser chrome colour follows the theme.
+- **Motion:** only when the system allows it. Press feedback, 200ms sheets, count-up hero figures and snap-scrolling carousels.
+- **Breakpoints:** 480 / 760 / 1100. Earlier styles now sit in a lower CSS cascade layer under the 3.0 layer.
+
+### App, offline and performance
+
+- **Install:** PNG icons (192, 512, maskable 512, Apple 180) and a base-aware manifest. Chrome reports no installability errors.
+- **Service worker:** precaches the app shell. Data files are addressed by checksum, so they are cached indefinitely, and every file is still integrity-checked in the app. The publication manifest is fetched from the network first, falling back to the last verified copy when offline.
+- **Faster first load:**
+  - Workspaces other than Today, the search dialog and the NexSum feed load on first use; the entry bundle drops from 361 KB to 255 KB.
+  - The two interface fonts are preloaded.
+  - The data load starts after the first contentful paint.
+  - Lighthouse mobile on the local production build: Performance 91–93, Accessibility 100, Best Practices 100 (three runs).
+
+### Engineering
+
+- `App.tsx` is split into URL-state, snapshot-provider and app-level error-boundary modules. Shared UI lives in `src/ui`, workspaces in `src/workspaces`.
+- Large impact data (`impact.json`, about 2.5 MB) loads only when an energy sheet's exposure section opens.
+- A lint rule keeps `src/lib` free of browser globals.
+- Prettier formats the 3.0 modules and is checked in CI. Older files keep their formatting until a separate whole-repository pass.
+- New tests:
+  - Component tests (jsdom) cover URL-state round trips and earlier links, keyboard navigation in tabs, severity shown as colour + icon + label, and the projection caption.
+  - A Playwright smoke suite runs every route at 375px and 1280px in both themes. It asserts no horizontal page scroll, no console errors and no serious or critical axe accessibility violations, and checks the earlier-link redirects, navigation, the asset sheet and the PWA files.
+  - CI runs both suites and uploads screenshots.
+
+### Validation
+
+- **Passing:** type checks, lint, formatting, 361 unit and component tests above the coverage floor, data-contract validation, the production build and 56 Playwright checks.
+- **Offline:** a reload while offline rendered Today from the cached verified snapshot.
+- **Not yet verified in production:** the service worker on the custom domain and the first installs on iOS and Android. This entry will be updated after deployment.
+
 ## 2.1.4 — 2026-12-08
 
 Faster repeat loads, steadier charts during data refreshes, a corrected signal estimator and more reliable unattended publishing. Free sources, hosting and attribution models are unchanged.

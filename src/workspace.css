@@ -186,14 +186,14 @@ kbd { font-family: inherit; font-size: 0.875rem; font-weight: 500; border: 1px s
 .platform-roadmap summary { cursor: pointer; }
 .app-shell .footer { margin-top: 48px; }
 @media (min-width: 1500px) { :root { --rail-width: 240px; } }
-@media (max-width: 1200px) {
+@media (max-width: 1100px) {
   :root { --rail-width: 184px; }
   .rail-brand { font-size: 1.3125rem; gap: 7px; }.rail-brand small { font-size: 0.875rem; }.app-rail { padding-inline: 12px; }
   .workspace-nav button { gap: 8px; font-size: 0.875rem; }.workspace-tabs { gap: 20px; }
   .investigation-context { flex-wrap: wrap; }.investigation-controls { width: 100%; justify-content: flex-end; }.investigation-controls>label { flex-direction: row; align-items: center; }
   .research-nexsi .nexsi-reasons { gap: 18px; }.research-nexsi .nexsi-company-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .app-shell { display: block; }.app-rail { position: static; height: auto; flex-direction: row; align-items: center; padding: 14px 24px; border-right: 0; border-bottom: 1px solid var(--gridline); gap: 24px; }
   .rail-caption,.rail-principle { display: none; }.workspace-nav { flex-direction: row; margin-left: auto; gap: 4px; }.workspace-nav button { padding: 10px; min-height: 42px; }.nav-index { display: none; }
   .app-workarea { padding-inline: 28px; }.workspace-topbar { min-height: 70px; }.workspace-intro h1 { font-size: 1.875rem; }
@@ -201,7 +201,7 @@ kbd { font-family: inherit; font-size: 0.875rem; font-weight: 500; border: 1px s
   .investigation-context { flex-wrap: nowrap; }.investigation-controls { width: auto; flex-direction: column; align-items: flex-end; gap: 8px; }.investigation-controls>label { gap: 8px; }
   .research-nexsi .nexsi-metrics .kpi-tile { padding-inline: 12px; }.research-nexsi .nexsi-metrics strong { font-size: 1.4375rem; }
 }
-@media (min-width: 481px) and (max-width: 1000px) {
+@media (min-width: 481px) and (max-width: 1100px) {
   .app-rail { position: sticky; top: 0; z-index: 20; }
   .workspace-topbar { position: static; }
   .anchor-target { scroll-margin-top: 90px; }

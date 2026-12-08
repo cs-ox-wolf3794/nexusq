@@ -1,32 +1,19 @@
 {
-  "name": "NexusQ - Causal Intelligence for Capital Markets",
+  "name": "NexusQ — Market Intelligence for Capital Markets",
   "short_name": "NexusQ",
-  "description": "Static market-intelligence dashboard by Gygante Quantitative Systems.",
-  "start_url": "/",
-  "scope": "/",
+  "description": "Market conditions, signals with published track records, and honest projections. By Gygante Quantitative Systems.",
+  "id": "./",
+  "start_url": "./#page=today",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f9f9f7",
-  "theme_color": "#0d366b",
+  "orientation": "any",
+  "background_color": "#060b12",
+  "theme_color": "#060b12",
   "categories": ["finance", "business", "productivity"],
   "icons": [
-    {
-      "src": "/icons/icon-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-512.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/maskable-512.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

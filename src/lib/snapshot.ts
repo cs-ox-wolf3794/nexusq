@@ -22,7 +22,9 @@ export interface HealthFile {
 }
 export interface Snapshot {
   revision: string; catalog: CatalogFile; seriesMap: Map<string, Series>;
-  quality: QualityFile; forecasts: ForecastFile | null; impact: ImpactFile | null;
+  quality: QualityFile; forecasts: ForecastFile | null;
+  /** Deferred file: `undefined` = not requested yet (see DEFERRED_FILES), `null` = unavailable. */
+  impact?: ImpactFile | null;
   cot: CotFile | null; backtest: BacktestFile | null; quotes: QuoteFile | null; health: HealthFile | null;
   nexsi: NexsiFile | null;
   fx?: FxFile | null;
@@ -49,8 +51,14 @@ const verified = new Map<string, unknown>();
 /** Test hook: simulate a fresh client with an empty verified-file cache. */
 export function clearSnapshotCache() { verified.clear(); }
 
+/** Large files only some screens need. They load when a screen asks for them (`include`)
+ *  and are then kept current like every other file. impact.json is ~2.5 MB and serves
+ *  only the exposure boards inside the energy asset sheets. */
+export const DEFERRED_FILES = ["impact.json"] as const;
+export type DeferredFile = (typeof DEFERRED_FILES)[number];
+
 /** All reads must match one published manifest; partial/mixed updates never enter React state. */
-export async function loadSnapshot(previous?: Snapshot): Promise<Snapshot> {
+export async function loadSnapshot(previous?: Snapshot, include: ReadonlySet<DeferredFile> = new Set()): Promise<Snapshot> {
   // Pages/CDN caches can outlive a deployment. Poll a new manifest URL while
   // keeping content files addressed by their verified publication hashes.
   const manifest: Manifest = JSON.parse(await request("manifest.json", String(Date.now()), true));
@@ -58,7 +66,8 @@ export async function loadSnapshot(previous?: Snapshot): Promise<Snapshot> {
   const revisionDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(manifest.files)));
   const revision = [...new Uint8Array(revisionDigest)].map((n) => n.toString(16).padStart(2, "0")).join("");
   if (revision !== manifest.revision) throw new Error("Manifest revision integrity check failed");
-  if (previous?.revision === manifest.revision) return previous;
+  const wantImpact = include.has("impact.json");
+  if (previous?.revision === manifest.revision && (!wantImpact || previous.impact !== undefined)) return previous;
   const fetchVerified = async <T,>(name: string, expected: string): Promise<T> => {
     const key = `${name}@${expected}`;
     if (verified.has(key)) return verified.get(key) as T;
@@ -83,9 +92,19 @@ export async function loadSnapshot(previous?: Snapshot): Promise<Snapshot> {
       return null;
     }
   };
+  /** A deferred file requested for the first time is optional even with a previous
+   *  snapshot: its failure renders that panel's "unavailable" state, nothing else. */
+  const deferred = async <T,>(name: DeferredFile, had: unknown): Promise<T | null | undefined> => {
+    if (!include.has(name)) return undefined;
+    if (had) return file<T>(name); // loaded before: a failure keeps the whole previous snapshot
+    try { return await file<T>(name); } catch { return null; }
+  };
+  if (previous?.revision === manifest.revision) {
+    return { ...previous, impact: await deferred<ImpactFile>("impact.json", undefined) };
+  }
   const [catalog, quality, forecasts, impact, cot, backtest, quotes, health, refreshStatus, nexsi, fx] = await Promise.all([
     file<CatalogFile>("catalog.json", true), file<QualityFile>("quality.json", true),
-    file<ForecastFile>("forecasts.json"), file<ImpactFile>("impact.json"), file<CotFile>("cot.json"),
+    file<ForecastFile>("forecasts.json"), deferred<ImpactFile>("impact.json", previous?.impact), file<CotFile>("cot.json"),
     file<BacktestFile>("backtest.json"), file<QuoteFile>("quotes.json"), file<HealthFile>("health.json"),
     file<Snapshot["refreshStatus"]>("refresh-status.json"),
     file<NexsiFile>("nexsi.json"),

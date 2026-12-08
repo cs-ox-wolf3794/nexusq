@@ -1,0 +1,10 @@
+/* One stylesheet entry. Legacy component styles sit in the lower `legacy` layer; the
+   3.0 design layer (`v3`) wins every conflict without specificity wars. theme.css
+   (tokens + base) stays in `legacy`, but its custom properties are layer-independent. */
+@layer legacy, v3;
+@import "../theme.css" layer(legacy);
+@import "../workspace.css" layer(legacy);
+@import "../research-system.css" layer(legacy);
+@import "../nexsum.css" layer(legacy);
+@import "../preferences.css" layer(legacy);
+@import "./app.css" layer(v3);

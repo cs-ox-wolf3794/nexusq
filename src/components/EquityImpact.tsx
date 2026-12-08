@@ -28,11 +28,13 @@ function BetaSpark({ history }: { history: [string, number][] }) {
   );
 }
 
-export function EquityImpact({ companies, seriesMap }: {
+export function EquityImpact({ companies, seriesMap, initialDriver = "BRENT" }: {
   companies: ImpactCompany[];
   seriesMap: Map<string, Series>;
+  /** The asset sheet opens the board on its own benchmark; the user can still switch. */
+  initialDriver?: string;
 }) {
-  const [driverId, setDriverId] = useState("BRENT");
+  const [driverId, setDriverId] = useState(initialDriver);
   const [shockPct, setShockPct] = useState(20);
 
   const rows = useMemo(() => {

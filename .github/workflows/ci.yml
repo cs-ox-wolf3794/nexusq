@@ -37,3 +37,18 @@ jobs:
         run: npm run data:validate
       - name: Production build
         run: npm run build
+      - name: Formatting (3.0 modules)
+        run: npm run format:check
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Smoke + accessibility (all routes · 375/1280 · dark/light · axe)
+        run: npx playwright test
+      - name: Upload Playwright report and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

@@ -18,7 +18,7 @@ export function Methodology() {
 
     <section className="card">
       <h3>{tr("Sources, observation periods and freshness")}</h3>
-      <div className="table-wrap"><table className="beta-table">
+      <div className="table-wrap" tabIndex={0}><table className="beta-table">
         <thead><tr><th>{tr("Source / data")}</th><th>{tr("Publication basis")}</th><th>{tr("Operational tolerance")}</th></tr></thead>
         <tbody>
           <tr><td>{tr("FRED prices, yields and indices")}</td><td>{tr("Completed daily observations with source-specific publication lags")}</td><td>{tr("7 calendar days since observation")}</td></tr>
@@ -49,7 +49,7 @@ export function Methodology() {
 
     <section className="card">
       <h3>{tr("Transforms, signals and market state")}</h3>
-      <div className="table-wrap"><table className="beta-table">
+      <div className="table-wrap" tabIndex={0}><table className="beta-table">
         <thead><tr><th>{tr("Measure")}</th><th>{tr("Calculation")}</th><th>{tr("Limits")}</th></tr></thead>
         <tbody>
           <tr><td>{tr("Indexed overlay")}</td><td>{tr("100 × value / first visible value")}</td><td>{tr("Strictly positive base required; actual base dates are disclosed. Price comparison, not investment total return")}</td></tr>
@@ -92,7 +92,7 @@ export function Methodology() {
 
     <section className="card">
       <h3>{tr("Methodology change log")}</h3>
-      <div className="table-wrap"><table className="beta-table">
+      <div className="table-wrap" tabIndex={0}><table className="beta-table">
         <thead><tr><th>{tr("Date")}</th><th>{tr("Change")}</th></tr></thead>
         <tbody>
           <tr><td>{tr("2026-12-08")}</td><td>{tr("Engine 2026-12-08.1 — three estimator corrections, thresholds unchanged. (1) Dislocation z-scores now measure the latest value against the preceding 252 daily / 36 monthly observations; the latest value was previously included in its own mean and standard deviation, which understated |z| (a true 2.0σ monthly move read below 2σ). (2) Inventory seasonal z-scores select prior-year peers by elapsed time (one to five years ago, ±15 days) rather than calendar year, so late-December weeks no longer count as the prior-year sample for an early-January reading. (3) Correlation-regime shifts compute the 120-day and one-year correlations on one shared return basis. Pre-change event study (engine 2026-11-21.2, same input snapshot): Dislocation 577 episodes; by severity watch n=524 hit 43.7% mean −0.5%, elevated n=35 hit 57.1% mean +6.9%, extreme n=14 hit 71.4% mean +16.9%; 60-observation mean move +2.16% (CI 0.39 to 4.00). Post-change: 582 episodes; watch n=530 hit 44.7% mean 0.0%, elevated n=35 hit 51.4% mean +2.0%, extreme n=13 hit 69.2% mean +13.9%; 60-observation mean move +2.32% (CI 0.52 to 4.21). Momentum and correlation-regime results are unchanged.")}</td></tr>

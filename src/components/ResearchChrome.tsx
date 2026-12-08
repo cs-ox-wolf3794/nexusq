@@ -1,6 +1,6 @@
 import { l as localize, t as tr } from '../lib/i18n';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { displayInstant, elapsedLabel, usCashSession, type ActivityRecord, type DataException, type NoticeTone } from '../lib/research-ui';
+import { useEffect, useState, type ReactNode } from 'react';
+import { displayInstant, elapsedLabel, usCashSession, type NoticeTone } from '../lib/research-ui';
 import type { ToastMessage } from './useResearchActivity';
 import { CALENDAR_SOURCE } from '../lib/nexsi-explanation';
 
@@ -22,12 +22,4 @@ export function ResearchToast({message,onDismiss}:{message:ToastMessage|null;onD
   const paused=pausedId===message?.id;
   useEffect(()=>{if(!message||paused||message.tone!=='info')return;const timer=setTimeout(onDismiss,6000);return()=>clearTimeout(timer);},[message,paused,onDismiss]);
   return <div className="toast-region" aria-live="polite" aria-atomic="true">{localize(message&&<div className={`research-toast ${message.tone}`} onMouseEnter={()=>setPausedId(message.id)} onMouseLeave={()=>setPausedId('')} onFocusCapture={()=>setPausedId(message.id)} onBlurCapture={()=>setPausedId('')}><StatusMark tone={message.tone}/><div><strong>{localize(message.title)}</strong><p>{localize(message.detail)}</p></div><button onClick={onDismiss} aria-label={tr("Dismiss notification")}>{tr("×")}</button></div>)}</div>;
-}
-export function ActivityCenter({open,onClose,exceptions,activity,onInspect,now,pending}:{pending:boolean;open:boolean;onClose:()=>void;exceptions:DataException[];activity:ActivityRecord[];onInspect:(nexsi:boolean)=>void;now:number}) {
-  const dialog=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{if(open)dialog.current?.showModal();else dialog.current?.close();},[open]);
-  return <dialog ref={dialog} className="activity-center" aria-labelledby="activity-title" onClose={onClose} onCancel={onClose}><header><div><span className="eyebrow">{tr("System / Operational record")}</span><h2 id="activity-title">{tr("Data status & activity")}</h2></div><button className="icon-button" onClick={onClose} aria-label={tr("Close activity")}>{tr("×")}</button></header>
-    <div className="activity-content"><section><div className="section-label"><span>{tr("Current data exceptions")}</span><b>{localize(exceptions.length.toString().padStart(2,'0'))}</b></div>{localize(exceptions.length?exceptions.map(item=><ResearchAlert key={item.id} tone={item.tone} title={tr(item.title)} action="Inspect" onAction={()=>{onInspect(!!item.nexsi);onClose();}}>{localize(item.detail)}</ResearchAlert>):<p className="quiet-status">{localize(pending?"Checking the publication. Data status is not yet available.":"No active operational exceptions. This does not certify provider accuracy or complete company-news coverage.")}</p>)}</section>
-    <section><div className="section-label"><span>{tr("Activity history")}</span><small>{tr("This browser · latest 40")}</small></div><p className="workspace-note">{tr("Application actions and publication checks, separate from market-event time. History is saved locally where browser storage is available.")}</p><ol className="activity-list">{localize(activity.map(item=><li key={item.id}><StatusMark tone={item.tone}/><div><strong>{localize(item.title)}</strong><p>{localize(item.detail)}</p><time dateTime={item.at} title={tr(displayInstant(item.at))}>{localize(displayInstant(item.at))}{tr(" · ")}{localize(elapsedLabel(item.at,now))}</time></div></li>))}</ol>{localize(!activity.length&&<p>{tr("No activity recorded yet.")}</p>)}</section></div>
-  </dialog>;
 }

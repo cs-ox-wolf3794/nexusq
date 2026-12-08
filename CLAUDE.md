@@ -44,7 +44,66 @@ commit it).
 - Mobile: verify at 375px before calling UI work done (grid tracks need `minmax(0,1fr)`;
   the page must never scroll horizontally).
 
-## Session 8 (2026-12-08): improvement plan Phase 1 — DONE, uncommitted — read this first
+## Session 10b (2026-12-08): **3.1.1**, second round of test-user feedback
+
+- Markets rows: `.market-group` is a size container. At ≥720px (`@container`) rows add 1-year range, 1-year change and date (`trailingYear()` in lib/markets.ts). Don't re-cap the list width; e2e checks it fills ≥85% at 1280px.
+- Interactive cue: `--hover-wash`/`--press-wash` plus an inset 3px accent bar; focus-visible shows the same cue. New theme tokens: `--rail-bg`, `--rail-edge`, `--sheet-edge`. Reuse them for new chrome.
+- Today's h1 is the date (sr-only "Today, " prefix), because the top bar already shows "Today". The h1 is now the LCP element; keep it static text that doesn't depend on data.
+
+## Session 10 (2026-12-08): **3.1.0**, the first round of test-user feedback — read this first
+
+What changed:
+- Hover and tap cues: `.pressable.has-chevron`, with lift and glow on hover.
+- Label hierarchy in `ui/Figures`:
+  - SeverityPill = `pill-solid` (uses `--on-status`);
+  - TonePill `variant="outline"` = track record, `soft` (default) = temperature band;
+  - `Tag` = family or id.
+- Filters: `ui/FilterChips`; Markets `group` (default energy); Alerts `af` (severity ids plus `familySlug()`).
+- Sheet tabs: `ui/Tabs` with `TabPanel`; URL key `tab`.
+- Alerts use `SignalRow` (details/summary); Today keeps `SignalCard`.
+- Pointer glow: `app/usePointerGlow.ts` plus the `.glow` class. Never put `.glow` on chart containers.
+
+Rules:
+- `group`, `af` and `tab` are screen-scoped: `scopeKeys()` in workspace.ts drops them when you navigate elsewhere. Add any new screen-only URL key there.
+- Page-length budgets live in e2e (`LENGTH_BUDGET`). Loading placeholders must match loaded heights: Today CLS hit 0.27 when they didn't.
+- Keep a text block above the data on Today. Hiding `.page-description` pushed LCP from 2.9 s to 4.0 s, because the largest paint became data-driven.
+- Not done from the feedback, and deliberately out of 3.1: tornado chart, correlation network and attribution waterfall (Phase 4), and Sankey (no flow data; rejected).
+
+## Session 9 (2026-12-08): Phase 3 shipped as **3.0.0** (before Phase 2, agreed)
+
+The new layout has five workspaces: **Today · Markets · Companies · Alerts · Me**. Phase 2 (measure and observe) is next. The plan's Phase 3 summary has the details and the remaining items.
+
+- **Routes**: `today` · `markets/{overview,compare}[&asset=ID]` (asset sheet) · `companies/{explain,screen,projects,evidence}` · `alerts/{inbox,validation}` · `me/{overview,status,methods}`. `LEGACY_PAGES` in `src/lib/workspace.ts` maps every 2.x link (`#s=` → markets/compare, `&page=methodology` → me/methods, …). Never break an old link; add a mapping and a test.
+- **Layout**:
+  - `src/app`: Shell, useUrlState (pushState + adopt, no synthetic hashchange), SnapshotProvider + `useSnapshot()`, AppErrorBoundary, watchlist store.
+  - `src/ui`: Button, Sheet/InfoButton (native `<dialog>`), Figures (Delta, HeroNumber, SeverityPill, TonePill, Sparkline), Icon.
+  - `src/workspaces`: one file per workspace.
+  - `src/lib` stays pure. A lint rule bans DOM globals there; `preferences.ts` is exempt.
+- **CSS**: `src/styles/index.css` puts the old files in `@layer legacy` and `src/styles/app.css` in `@layer v3`, so v3 wins without specificity hacks. Keep these in v3:
+  - Radius tokens `--r-sm/--r-md/--r-card/--r-pill`.
+  - Breakpoints 480/760/1100.
+  - New color tokens (`--card`, `--nav-bg`, `--scrim`, `--shadow-*`, `--delta-down`) in theme.css, defined for both themes.
+  - Status and entity text mixed 70% toward `--text-primary` (AA contrast). Pure hue only on borders, bars and swatches.
+- **Gotchas**:
+  - A lazy child inside a `RetainedView` suspends the whole workspace; give it its own `<Suspense>`.
+  - `.sr-only` inside a scroll container needs `position: relative` on the container, or the page scrolls horizontally.
+  - Data load starts after the first-contentful-paint entry (SnapshotProvider). Don't move it earlier: Lighthouse LCP went from 3 s to 12 s.
+  - `impact.json` is deferred: call `require("impact.json")` from the screen that needs it.
+- **i18n**: new strings go in `src/lib/locales/nb-v3.json`. The spread order means older reviewed keys win. Dynamic strings use `{0}` templates.
+- **PWA**:
+  - Icons are PNGs in `public/icons`. The manifest is base-relative.
+  - `src/sw/sw.template.js` becomes `dist/sw.js` via the Vite plugin in vite.config.ts. It is registered in production builds only.
+  - Data is cached cache-first by `?v=<sha256>`; the manifest is network-first.
+  - Bump nothing by hand: the shell cache name hashes the precache list.
+- **Tests**:
+  - `src/test/*.test.tsx` run under jsdom (`// @vitest-environment jsdom`; cleanup in `src/test/setup.ts`).
+  - `e2e/smoke.spec.ts` runs with Playwright against `vite preview`: 10 routes × 375/1280 × dark/light, axe, legacy links, PWA. **Run `npm run build` first.**
+  - Locally the pinned Chromium may be missing. Set `PW_CHROME` to any installed chrome.exe (e.g. `%LOCALAPPDATA%/ms-playwright/chromium-1255/chrome-win64/chrome.exe`).
+  - CI runs format:check, Playwright and the report upload.
+- **Prettier** is scoped to the 3.0 modules (`npm run format`). The whole-repo reformat is still pending as its own commit, with `.git-blame-ignore-revs`.
+- **Verified**: tsc, lint, format, 361 vitest, 56 Playwright, Lighthouse mobile Perf 91–93 / A11y 100 / BP 100, installable (0 errors), offline reload OK. **Not yet verified in production**: the service worker on nexus.gygante.com and mobile installs.
+
+## Session 8 (2026-12-08): improvement plan Phase 1 — DONE, uncommitted
 
 The app now has 4 workspaces (NexSum home, NexSI, Nexus Signal, Evidence & methods),
 EN/NB locales, NOK display, 5-min quote refresh (12–24 UTC weekdays) + Cloudflare
