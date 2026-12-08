@@ -27,8 +27,12 @@ permissions:
   contents: write
   actions: write
 
+# One group per scope. GitHub keeps only ONE pending run per group, so with a shared
+# group a 5-minute quote tick could evict a queued full refresh (likely cause of the
+# skipped 2026-12-07 22:19 full run). Runs in different groups can publish
+# concurrently; scripts/commit-data.sh makes that conflict-free.
 concurrency:
-  group: nexusq-data-main
+  group: nexusq-data-${{ inputs.mode == 'quotes' && 'quotes' || 'full' }}
   cancel-in-progress: false
 
 jobs:
@@ -36,11 +40,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
+          # No refresh step reads git history; a full clone of every data commit cost
+          # time on every 5-minute run. commit-data.sh fetches the latest main itself.
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -67,7 +73,7 @@ jobs:
         id: prepare
         if: steps.scope.outputs.mode == 'full' && steps.verify.outcome == 'success'
         continue-on-error: true
-        run: python -m pip install pypdf==6.21.4
+        run: python -m pip install --require-hashes --only-binary=:all: -r scripts/requirements-refresh.txt
       - name: Refresh validated analytical snapshot
         id: data
         if: steps.scope.outputs.mode == 'full' && steps.verify.outcome == 'success' && steps.prepare.outcome == 'success'
@@ -109,22 +115,12 @@ jobs:
         run: npm run data:validate -- --manifest
       - name: Commit verified update
         id: commit
+        # Re-applies only this run's changed files onto the latest main, rebuilds and
+        # validates the manifest, and retries the push with backoff. Never force-pushes.
         run: |
           git config user.name "nexusq-data-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add public/data
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "data: refresh ${{ steps.scope.outputs.mode }} $(date -u +%FT%TZ)"
-            # Never force push. A conflicting concurrent edit stops publication.
-            git pull --rebase origin main
-            npm run data:validate -- --manifest
-            git add public/data/manifest.json
-            if ! git diff --cached --quiet; then git commit -m "data: reconcile publication manifest"; fi
-            git push origin HEAD:main
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+          bash scripts/commit-data.sh "${{ steps.scope.outputs.mode }}"
       - name: Deploy verified snapshots
         if: steps.commit.outputs.changed == 'true'
         run: gh workflow run deploy.yml --ref main -f data_only=true

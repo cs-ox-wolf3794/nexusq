@@ -1,23 +1,59 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
-import { loadSnapshot, quoteStatus, type Quote } from "../snapshot";
+import { clearSnapshotCache, loadSnapshot, quoteStatus, type Quote } from "../snapshot";
 
 const points = Array.from({ length: 10 }, (_, i) => [`2026-11-${String(i + 1).padStart(2, "0")}`, 100 + i]);
 const series = { id: "BRENT", name: "Brent", source: "FRED", unit: "USD/bbl", category: "energy", lastUpdated: "2026-11-10", points };
 const catalog = { generated: "2026-11-21T06:00:00Z", series: [{ ...series, count: 10, points: undefined }] };
 const quality = { generated: catalog.generated, series: { BRENT: { cadence: "daily", staleDays: 11, flags: [] } }, summary: { ok: 1, flagged: 0, failed: [] } };
 
-function setup(corrupt = false, corruptManifest = false) {
-  const bodies: Record<string, string> = { "catalog.json": JSON.stringify(catalog), "quality.json": JSON.stringify(quality), "BRENT.json": JSON.stringify(series) };
+function setup(corrupt = false, corruptManifest = false, extra: Record<string, string> = {}, missing: string[] = []) {
+  const bodies: Record<string, string> = { "catalog.json": JSON.stringify(catalog), "quality.json": JSON.stringify(quality), "BRENT.json": JSON.stringify(series), ...extra };
   const files = Object.fromEntries(Object.entries(bodies).map(([name, text]) => [name, createHash("sha256").update(text).digest("hex")]));
   bodies["manifest.json"] = JSON.stringify({ schemaVersion: 1, revision: createHash("sha256").update(JSON.stringify(files)).digest("hex"), files });
   if (corruptManifest) bodies["manifest.json"] = bodies["manifest.json"].replace(files["BRENT.json"], "0".repeat(64));
   if (corrupt) bodies["BRENT.json"] = JSON.stringify({ ...series, points: [] });
-  const fetcher = vi.fn(async (input: string) => new Response(bodies[input.split("data/")[1].split("?")[0]], { status: 200 }));
+  const fetcher = vi.fn(async (input: string, _init?: RequestInit) => {
+    const name = input.split("data/")[1].split("?")[0];
+    return missing.includes(name) ? new Response("", { status: 404 }) : new Response(bodies[name], { status: 200 });
+  });
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); clearSnapshotCache(); });
+
+describe("hash-addressed incremental loading", () => {
+  const fetchedNames = (fetcher: ReturnType<typeof setup>) => fetcher.mock.calls.map(([url]) => url.split("data/")[1].split("?")[0]);
+  it("re-fetches only files whose hash changed, and keeps the same seriesMap", async () => {
+    setup(false, false, { "quotes.json": JSON.stringify({ n: 1 }) });
+    const first = await loadSnapshot();
+    const fetcher = setup(false, false, { "quotes.json": JSON.stringify({ n: 2 }) });
+    const next = await loadSnapshot(first);
+    expect(fetchedNames(fetcher).sort()).toEqual(["manifest.json", "quotes.json"]);
+    expect(next.seriesMap).toBe(first.seriesMap);
+    expect(next.catalog).toBe(first.catalog);
+    expect(next.quotes).toEqual({ n: 2 });
+  });
+  it("lets the browser cache hash-addressed files but never the manifest", async () => {
+    const fetcher = setup();
+    await loadSnapshot();
+    for (const [url, init] of fetcher.mock.calls) {
+      expect(init?.cache).toBe(url.includes("manifest.json") ? "no-store" : "default");
+    }
+  });
+  it("renders the core dashboard on first load when an optional enrichment is unavailable", async () => {
+    setup(false, false, { "impact.json": "{}" }, ["impact.json"]);
+    const snapshot = await loadSnapshot();
+    expect(snapshot.impact).toBeNull();
+    expect(snapshot.seriesMap.has("BRENT")).toBe(true);
+  });
+  it("keeps the previous snapshot whole when an optional file fails on a later poll", async () => {
+    setup();
+    const first = await loadSnapshot();
+    setup(false, false, { "impact.json": "{}" }, ["impact.json"]);
+    await expect(loadSnapshot(first)).rejects.toThrow(/impact\.json/);
+  });
+});
 
 describe("coherent client snapshots", () => {
   it("checks a fresh publication URL on the next poll without redownloading unchanged data", async () => {

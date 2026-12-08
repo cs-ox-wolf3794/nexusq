@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { parseQuote } from '../../../scripts/lib/yahoo.mjs';
@@ -6,7 +6,9 @@ import { ENERGY_INSTRUMENTS, energyQuoteState } from '../energy-quotes';
 import { quoteHealth } from '../quote-health';
 import { quoteStatus, type Quote, type Snapshot } from '../snapshot';
 import { EnergyQuotes } from '../../components/EnergyQuotes';
-import { translate } from '../i18n';
+import { loadLanguage, translate } from '../i18n';
+
+beforeAll(() => loadLanguage('nb-NO'));
 
 const now=Date.parse('2026-11-23T19:00:00Z'), instrument=ENERGY_INSTRUMENTS[0];
 const result={meta:{symbol:'BZ=F',currency:'USD',instrumentType:'FUTURE',exchangeName:'NYM',regularMarketPrice:86.9,regularMarketTime:now/1000-600,

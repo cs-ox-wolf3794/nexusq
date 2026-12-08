@@ -31,33 +31,57 @@ export interface Snapshot {
 interface Manifest { schemaVersion: number; revision: string; files: Record<string, string> }
 const base = import.meta.env.BASE_URL;
 
-async function request(name: string, revision = ""): Promise<string> {
-  const response = await fetch(`${base}data/${name}${revision ? `?v=${revision}` : ""}`, {
-    cache: "no-store", signal: AbortSignal.timeout(15000),
+/** Content files are addressed by their publication hash (`?v=<sha256>`), so a URL
+ *  never changes meaning and the browser/CDN may cache it freely. Only the manifest,
+ *  which names the current hashes, must bypass caches. */
+async function request(name: string, revision: string, bypassCache: boolean): Promise<string> {
+  const response = await fetch(`${base}data/${name}?v=${revision}`, {
+    cache: bypassCache ? "no-store" : "default", signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error(`Data unavailable: ${name} (${response.status})`);
   return response.text();
 }
 
+/** Parsed, integrity-verified files keyed by `name@hash`. A file whose hash is
+ *  unchanged across manifests is reused as the same object: no refetch, no re-parse,
+ *  and stable references for downstream memoization. */
+const verified = new Map<string, unknown>();
+/** Test hook: simulate a fresh client with an empty verified-file cache. */
+export function clearSnapshotCache() { verified.clear(); }
+
 /** All reads must match one published manifest; partial/mixed updates never enter React state. */
 export async function loadSnapshot(previous?: Snapshot): Promise<Snapshot> {
   // Pages/CDN caches can outlive a deployment. Poll a new manifest URL while
   // keeping content files addressed by their verified publication hashes.
-  const manifest: Manifest = JSON.parse(await request("manifest.json", String(Date.now())));
+  const manifest: Manifest = JSON.parse(await request("manifest.json", String(Date.now()), true));
   if (manifest.schemaVersion !== 1 || !/^[a-f0-9]{64}$/.test(manifest.revision) || !manifest.files) throw new Error("Unsupported data manifest");
   const revisionDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(manifest.files)));
   const revision = [...new Uint8Array(revisionDigest)].map((n) => n.toString(16).padStart(2, "0")).join("");
   if (revision !== manifest.revision) throw new Error("Manifest revision integrity check failed");
   if (previous?.revision === manifest.revision) return previous;
+  const fetchVerified = async <T,>(name: string, expected: string): Promise<T> => {
+    const key = `${name}@${expected}`;
+    if (verified.has(key)) return verified.get(key) as T;
+    const text = await request(name, expected, false);
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    const actual = [...new Uint8Array(digest)].map((n) => n.toString(16).padStart(2, "0")).join("");
+    if (actual !== expected) throw new Error("Data publication in progress or integrity check failed; retaining previous snapshot");
+    const value = JSON.parse(text) as T;
+    verified.set(key, value);
+    return value;
+  };
   const file = async <T,>(name: string, required = false): Promise<T | null> => {
     const expected = manifest.files[name];
     if (!expected) { if (required) throw new Error(`Missing required data: ${name}`); return null; }
     if (!/^[a-f0-9]{64}$/.test(expected)) throw new Error(`Invalid checksum: ${name}`);
-    const text = await request(name, expected);
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    const actual = [...new Uint8Array(digest)].map((n) => n.toString(16).padStart(2, "0")).join("");
-    if (actual !== expected) throw new Error("Data publication in progress or integrity check failed; retaining previous snapshot");
-    return JSON.parse(text) as T;
+    try { return await fetchVerified<T>(name, expected); }
+    catch (error) {
+      // With a previous snapshot, any failure keeps it whole (no mixed state).
+      // On first load an optional enrichment must not block the core dashboard:
+      // its panel renders its honest "unavailable" state instead.
+      if (required || previous) throw error;
+      return null;
+    }
   };
   const [catalog, quality, forecasts, impact, cot, backtest, quotes, health, refreshStatus, nexsi, fx] = await Promise.all([
     file<CatalogFile>("catalog.json", true), file<QualityFile>("quality.json", true),
@@ -79,8 +103,13 @@ export async function loadSnapshot(previous?: Snapshot): Promise<Snapshot> {
     return s;
   }));
   if (new Set(series.map((s) => s.id)).size !== series.length) throw new Error("Duplicate catalog identifiers");
+  const current = new Set(Object.entries(manifest.files).map(([name, hash]) => `${name}@${hash}`));
+  for (const key of verified.keys()) if (!current.has(key)) verified.delete(key);
+  // Quote-only publications leave every series file unchanged; keep the same Map so
+  // series-derived analytics and chart options are not rebuilt every few minutes.
+  const unchanged = previous && previous.seriesMap.size === series.length && series.every((s) => previous.seriesMap.get(s.id) === s);
   return { revision: manifest.revision, catalog, quality, forecasts, impact, cot, backtest, quotes, health, refreshStatus, nexsi, fx,
-    seriesMap: new Map(series.map((s) => [s.id, s])) };
+    seriesMap: unchanged ? previous.seriesMap : new Map(series.map((s) => [s.id, s])) };
 }
 
 export function quoteStatus(quote: Quote, now = Date.now()): { label: string; current: boolean } {

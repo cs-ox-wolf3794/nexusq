@@ -9,8 +9,8 @@ jobs:
   watchdog-runtime:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -21,16 +21,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Type-check
         run: npx tsc -b
-      - name: Unit tests (analytics library)
-        run: npx vitest run
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests with coverage floor (analytics library)
+        run: npx vitest run --coverage
       - name: Validate published data contracts
         run: npm run data:validate
       - name: Production build

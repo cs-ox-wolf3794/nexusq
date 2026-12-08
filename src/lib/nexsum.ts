@@ -5,7 +5,7 @@ import type { Series } from './data';
 import type { WorkspaceRoute } from './workspace';
 import { analysisEligibility, observationEnd, validDate } from './quality';
 import { companyStatus, nexsiStatus } from './nexsi-quality';
-import { explainMove, signed, easternTime, scheduledEquityClose } from './nexsi-explanation';
+import { explainMove, signed, easternTime, scheduledEquityClose, calendarCovers } from './nexsi-explanation';
 import { companyBrief, GUIDANCE_LABELS, guidanceCoverage } from './nexsi-brief';
 import { dataExceptions, displayDate } from './research-ui';
 import { isRateSeries, seriesCadence } from './transform';
@@ -53,7 +53,7 @@ export function nextCashOpen(now:number):string|null {
   if(!t)return null;
   for(let i=0;i<10;i++){
     const date=new Date(Date.parse(t.date+'T12:00:00Z')+i*86400000).toISOString().slice(0,10);
-    if(Number(date.slice(0,4))<2026||Number(date.slice(0,4))>2028)return null;
+    if(!calendarCovers(date))return null;
     if(scheduledEquityClose(date)===null)continue;
     const probe=Date.parse(date+'T14:30:00Z'), et=easternTime(new Date(probe).toISOString());
     if(!et)continue;

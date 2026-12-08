@@ -44,9 +44,17 @@ const CLOSED = new Set([
   "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
   "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25",
 ]);
+/** Years covered by the reviewed schedules above. Outside them, session state is
+ *  reported as unverified, never guessed. Extend BOTH sets and this range together
+ *  when the exchanges publish the next year (a test fails 12 months before expiry). */
+export const CALENDAR_COVERAGE = { from: 2026, to: 2028 } as const;
+export function calendarCovers(date: string): boolean {
+  const year = Number(date.slice(0, 4));
+  return year >= CALENDAR_COVERAGE.from && year <= CALENDAR_COVERAGE.to;
+}
 function closeMinute(date: string) {
-  const year = Number(date.slice(0, 4)), day = new Date(date).getUTCDay();
-  if (!validDate(date) || year < 2026 || year > 2028 || day === 0 || day === 6 || CLOSED.has(date)) return null;
+  const day = new Date(date).getUTCDay();
+  if (!validDate(date) || !calendarCovers(date) || day === 0 || day === 6 || CLOSED.has(date)) return null;
   return EARLY.has(date) ? 13 * 60 : 16 * 60;
 }
 /** Shared presentation of the already-reviewed exchange calendar. */

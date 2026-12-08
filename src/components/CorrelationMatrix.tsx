@@ -45,11 +45,12 @@ export function CorrelationMatrix({ list, from, themeMode }: {
   }, [list, from]);
 
   const option = useMemo<EChartsOption>(() => {
+    void themeMode; // token values are CSS-derived: a theme switch must rebuild the option
     const t = readTokens([
       "--surface-1", "--text-primary", "--text-secondary", "--text-muted",
       "--gridline", "--baseline", "--border", "--diverge-neutral",
+      "--diverge-neg", "--diverge-neg-soft", "--diverge-pos-soft", "--diverge-pos",
     ]);
-    const dark = themeMode === "dark";
     return {
       backgroundColor: "transparent",
       animation: false,
@@ -80,11 +81,9 @@ export function CorrelationMatrix({ list, from, themeMode }: {
         left: "center", bottom: 0, itemHeight: 130,
         text: ["+1  positively linked", "inversely linked  −1"],
         textStyle: { color: t["--text-muted"], fontSize: 12 },
-        // diverging blue (−1) ↔ red (+1) with a neutral gray midpoint (never a hue at 0)
-        inRange: { color: dark
-          ? ["#3987e5", "#28527f", t["--diverge-neutral"], "#7f3535", "#e66767"]
-          : ["#2a78d6", "#9ec5f4", t["--diverge-neutral"], "#eda9a8", "#e34948"],
-        },
+        // diverging blue (−1) ↔ red (+1) with a neutral gray midpoint (never a hue at 0);
+        // the ramp is theme tokens, so light/dark come from CSS (themeMode re-keys the memo).
+        inRange: { color: [t["--diverge-neg"], t["--diverge-neg-soft"], t["--diverge-neutral"], t["--diverge-pos-soft"], t["--diverge-pos"]] },
       },
       series: [{
         type: "heatmap",

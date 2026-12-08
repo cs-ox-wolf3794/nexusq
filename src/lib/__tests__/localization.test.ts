@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { readPreferences, setPreferences, preferences, number } from '../preferences';
-import { t } from '../i18n';
+import { loadLanguage, t } from '../i18n';
 import { displayDate, displayInstant } from '../research-ui';
 import { displayAmount, validFx, type FxFile } from '../fx';
 import { parseNorgesBank, refreshFx } from '../../../scripts/lib/fx.mjs';
@@ -20,6 +20,9 @@ function payload(){return {data:{
   structure:{dimensions:{series:[['FREQ','B'],['BASE_CUR','USD'],['QUOTE_CUR','NOK'],['TENOR','SP']].map(([id,value])=>({id,values:[{id:value}]})),observation:[{id:'TIME_PERIOD',values:[{id:'2026-11-19'},{id:'2026-11-20'}]}]},attributes:{series:[{id:'UNIT_MULT',values:[{id:'0'}]}]}}
 }};}
 afterEach(()=>setPreferences({language:'en-US',currency:'USD'}));
+
+// The nb-NO dictionary is a lazy chunk; the app awaits it before first render.
+beforeAll(() => loadLanguage('nb-NO'));
 
 describe('Language preferences and financial wording',()=>{
   it('accepts Norwegian scenario decimals without interpreting ambiguous mixed separators',()=>{

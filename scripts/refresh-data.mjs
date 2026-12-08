@@ -189,6 +189,7 @@ const jobs = [
 const quality = { generated: GENERATED, series: {}, summary: { ok: 0, flagged: 0, failed: [] } };
 let succeeded = 0, coreSucceeded = 0;
 const coreJobs = jobs.filter((job) => ["FRED", "Yahoo Finance"].includes(job.source));
+const unpublished = []; // jobs that failed AND had no previously published file
 for (const job of jobs) {
   const previous = await readJson(OUT_DIR, `${job.id}.json`);
   let series, errorMessage = null;
@@ -212,6 +213,7 @@ for (const job of jobs) {
   }
   if (!series) {
     quality.series[job.id] = { cadence: sourcePolicy(job.id).cadence, staleDays: null, flags: [{ code: "unavailable", detail: errorMessage }] };
+    unpublished.push(job);
     continue;
   }
   const assessment = assessSeries(job.id, series.points);
@@ -225,9 +227,15 @@ for (const job of jobs) {
   catalog.push({ ...metadata, count: points.length });
   console.log(`${errorMessage ? "kept" : "ok  "} ${job.id.padEnd(14)} ${String(points.length).padStart(5)} pts (${series.lastUpdated})`);
 }
-if (coreSucceeded < coreJobs.length * 0.8 || catalog.length !== jobs.length) {
-  throw new Error(`Refresh rejected: ${coreSucceeded}/${coreJobs.length} market series fetched; ${succeeded}/${jobs.length} overall; ${catalog.length}/${jobs.length} available. Published snapshot untouched.`);
+// A previously published series can never silently drop out (it is retained above),
+// and every core market series must be present. A NEW secondary-source series
+// (World Bank, EIA) whose first fetch fails is simply not published yet: secondary
+// enrichments must never fail the run (see CLAUDE.md).
+const missingCore = unpublished.filter((job) => coreJobs.includes(job));
+if (coreSucceeded < coreJobs.length * 0.8 || missingCore.length || catalog.length + unpublished.length !== jobs.length) {
+  throw new Error(`Refresh rejected: ${coreSucceeded}/${coreJobs.length} market series fetched; ${succeeded}/${jobs.length} overall; ${catalog.length}/${jobs.length} available${missingCore.length ? `; core series unavailable: ${missingCore.map((job) => job.id).join(", ")}` : ""}. Published snapshot untouched.`);
 }
+for (const job of unpublished) console.warn(`SKIP ${job.id}: new ${job.source} series not yet available; it will publish on its first successful fetch`);
 await writeFile(path.join(OUT_DIR, "catalog.json"), JSON.stringify({ generated: GENERATED, series: catalog }, null, 2));
 await writeFile(path.join(OUT_DIR, "quality.json"), JSON.stringify(quality));
 console.log(`QC: ${quality.summary.ok} within policy, ${quality.summary.flagged} require review; ${failures.length} fetch failures`);
@@ -480,9 +488,15 @@ const fx = await refreshFx(await readJson(OUT_DIR, 'fx.json'), GENERATED);
 await writeFile(path.join(OUT_DIR, 'fx.json'), JSON.stringify(fx));
 if (fx.status !== 'available') enrichmentIssues.push({source:'Norges Bank USD/NOK',detail:fx.error});
 
+// "degraded" = the pipeline or a series' content needs attention. A source that is
+// merely behind its publication cadence (e.g. H.10 FX released in weekly batches) is
+// listed under staleSeries and gated per series by QC, but does not degrade the run.
+const flaggedIds = Object.entries(quality.series).filter(([, s]) => s.flags.length);
+const staleSeries = flaggedIds.filter(([, s]) => s.flags.every((flag) => flag.code === "stale")).map(([id]) => id);
+const contentFlags = flaggedIds.length - staleSeries.length;
 await writeFile(path.join(OUT_DIR, "health.json"), JSON.stringify({
-  generated: GENERATED, status: quality.summary.flagged || failures.length || enrichmentIssues.length ? "degraded" : "ok",
-  coreFailures: failures, enrichmentIssues,
+  generated: GENERATED, status: contentFlags || failures.length || enrichmentIssues.length ? "degraded" : "ok",
+  coreFailures: failures, enrichmentIssues, staleSeries,
   note: "Source freshness is assessed separately from successful retrieval. No guarantee of real-time prices.",
 }));
 await publishSnapshot(OUT_DIR, LIVE_DIR);
