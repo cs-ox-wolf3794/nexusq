@@ -161,7 +161,7 @@ export function OverlayChart({ items, projections, transform, themeMode }: {
 
   return (
     <div>
-      <EChart option={option} height={380} />
+      <EChart option={option} height={380} zoomKey={`${transform}|${items.map((i) => `${i.series.id}:${i.points[0]?.[0] ?? ""}`).join(",")}|${projections.length}`} />
       <p className="sub" style={{ marginTop: 4 }}>
         {localize(items.length > 1
           ? `Overlaid on a single axis, ${CAPTION_TEXT[transform]} — mixed units are never dual-axed.`

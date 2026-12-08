@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { attributionFixture } from './fixtures/research-snapshot';
 import type { NexsiEvent } from "../nexsi-types";
-import { explainMove, evidenceTiming, easternTime, evidenceForMove, disclosureContext, isPrimaryFiling, reviewedDisclosure } from "../nexsi-explanation";
+import { CALENDAR_COVERAGE, calendarCovers, scheduledEquityClose, explainMove, evidenceTiming, easternTime, evidenceForMove, disclosureContext, isPrimaryFiling, reviewedDisclosure } from "../nexsi-explanation";
 import { mergeEvidence, parseFilings } from "../../../scripts/lib/nexsi-sources.mjs";
 
 const base = attributionFixture();
@@ -101,5 +101,21 @@ describe("Rolling free-source evidence archive", () => {
   it("keeps amendments with the issuer, actual SEC acceptance time and distinct report date", () => {
     const parsed = parseFilings({ cik: 2023554, filings: { recent: { form: ["8-K/A"], acceptanceDateTime: [event.publishedAt], reportDate: ["2026-11-18"], accessionNumber: ["0001628280-26-075127"], primaryDocument: ["sndk-20261119.htm"], items: ["2.02,9.01"] } } }, 2023554, now);
     expect(parsed).toEqual([expect.objectContaining({ form: "8-K/A", issuerCik: 2023554, reportDate: "2026-11-18", publishedAt: "2026-11-19T22:10:51.000Z", title: expect.stringContaining("amendment") })]);
+  });
+});
+
+describe("reviewed exchange-calendar coverage", () => {
+  it("covers at least the next 12 months (extend the reviewed schedules before this fails)", () => {
+    // Deliberately uses the real clock: a tripwire, not a fixture. Outside coverage the
+    // app reports sessions as unverified, so letting coverage lapse silently degrades
+    // the session clock, next-open checkpoint and quote-health surfaces.
+    const horizon = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
+    expect(calendarCovers(horizon), `exchange calendar coverage ends ${CALENDAR_COVERAGE.to}; add the next published year`).toBe(true);
+  });
+  it("treats dates outside coverage as unverified rather than closed or open", () => {
+    expect(calendarCovers(`${CALENDAR_COVERAGE.to + 1}-01-03`)).toBe(false);
+    expect(scheduledEquityClose(`${CALENDAR_COVERAGE.to + 1}-01-03`)).toBeNull();
+    expect(scheduledEquityClose("2026-11-27")).toBe(13 * 60); // reviewed early close
+    expect(scheduledEquityClose("2026-11-26")).toBeNull(); // Thanksgiving
   });
 });

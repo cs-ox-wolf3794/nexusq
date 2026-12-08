@@ -2,7 +2,7 @@ import type { Series } from "./data";
 import { observationEnd } from "./quality";
 import { observedCorrelation, daysBetween, seriesCadence, isRateSeries, toYoY } from "./transform";
 
-export const ENGINE_VERSION = "2026-11-21.2";
+export const ENGINE_VERSION = "2026-12-08.1"; // latestZ excludes latest point; seasonalZ elapsed-time peers; shared Δρ basis
 
 export type Severity = "info" | "watch" | "elevated" | "extreme";
 
@@ -33,18 +33,22 @@ function sevFromAbs(x: number, t1: number, t2: number, t3: number): Severity {
   return "info";
 }
 
-/** Z-score of the latest value vs the trailing window (~1 trading year for dailies). */
-function latestZ(s: Series): { z: number; last: number } | null {
+/** Z-score of the latest value vs the trailing window (~1 trading year for dailies).
+ *  The baseline is the `win` observations BEFORE the latest one: including the
+ *  latest point in its own mean/sd shrinks |z| (a true 2.0σ move read as 1.87σ on
+ *  the 36-obs monthly window). Changed 2026-12 — see Methodology change log. */
+export function latestZ(s: Series): { z: number; last: number } | null {
   const n = s.points.length;
   const cadence = seriesCadence(s);
   if (cadence !== "daily" && cadence !== "monthly") return null;
   const win = cadence === "daily" ? 252 : 36;
-  if (n < win) return null;
-  const vals = s.points.slice(n - win).map((p) => p[1]);
+  if (n < win + 1) return null;
+  const vals = s.points.slice(n - win - 1, n - 1).map((p) => p[1]);
+  const last = s.points[n - 1][1];
   const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
   const sd = Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length);
   if (sd <= 1e-10 * Math.max(1, Math.abs(mean))) return null;
-  return { z: (vals[vals.length - 1] - mean) / sd, last: vals[vals.length - 1] };
+  return { z: (last - mean) / sd, last };
 }
 
 /** Moving-average momentum state for daily series. */
@@ -63,30 +67,25 @@ function fmt(v: number, digits = 2): string {
   return v.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 }
 
-function dayOfYear(iso: string): number {
-  const d = new Date(`${iso}T00:00:00Z`);
-  // Use one leap-year calendar for all comparisons; March dates must not shift in leap years.
-  return Math.floor((Date.UTC(2000, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2000, 0, 1)) / 86400000);
-}
-
 /**
  * Seasonal z-score for strongly seasonal weekly series (inventories, storage):
- * the latest value vs same-calendar-window (±15 days) observations from the
+ * the latest value vs same-season (±15 days) observations from each of the
  * prior `yearsBack` years. A plain trailing z would flag every summer.
+ *
+ * Peers are selected by ELAPSED time (k·365.25 ± 15 days, k = 1..yearsBack), not
+ * by calendar year: a calendar-year test treated the last weeks of December as
+ * "prior-year" peers of an early-January reading, pulling its z toward zero.
  */
 export function seasonalZ(points: [string, number][], yearsBack = 5): { z: number; last: number; n: number } | null {
   const n = points.length;
   if (n < 150) return null;
   const [lastDate, lastVal] = points[n - 1];
-  const lastYear = Number(lastDate.slice(0, 4));
-  const doy = dayOfYear(lastDate);
   const peers: number[] = [];
   for (let i = 0; i < n - 1; i++) {
-    const yearDiff = lastYear - Number(points[i][0].slice(0, 4));
-    if (yearDiff < 1 || yearDiff > yearsBack) continue;
-    let dd = Math.abs(dayOfYear(points[i][0]) - doy);
-    if (dd > 183) dd = 366 - dd; // wrap across year end
-    if (dd <= 15) peers.push(points[i][1]);
+    const elapsed = daysBetween(points[i][0], lastDate);
+    const k = Math.round(elapsed / 365.25);
+    if (k < 1 || k > yearsBack) continue;
+    if (Math.abs(elapsed - k * 365.25) <= 15) peers.push(points[i][1]);
   }
   if (peers.length < 10) return null;
   const mean = peers.reduce((a, b) => a + b, 0) / peers.length;
@@ -99,13 +98,13 @@ export function seasonalZ(points: [string, number][], yearsBack = 5): { z: numbe
  * The MVP signal set: dislocation z-scores, momentum regime, and rolling
  * correlation-regime shifts between energy and cross-asset pairs.
  *
- * `asOf` (default: today) anchors the correlation windows — required for
- * faithful historical replay in the backtest engine. Series passed in must
- * already be truncated to observations ≤ asOf.
+ * `asOf` (YYYY-MM-DD) anchors the correlation windows and truncates every series
+ * to observations ≤ asOf. It is required: an implicit wall-clock default made the
+ * correlation-regime family non-deterministic in tests and replays.
  */
-export function computeSignals(all: Map<string, Series>, asOf?: string): Signal[] {
+export function computeSignals(all: Map<string, Series>, asOf: string): Signal[] {
   const signals: Signal[] = [];
-  if (asOf) all = new Map([...all].map(([id, s]) => {
+  all = new Map([...all].map(([id, s]) => {
     const points = s.points.filter(([d]) => d <= asOf);
     return [id, { ...s, points, adjustedPoints: s.adjustedPoints?.filter(([d]) => d <= asOf), lastUpdated: points.at(-1)?.[0] ?? "" }];
   }));
@@ -154,17 +153,17 @@ export function computeSignals(all: Map<string, Series>, asOf?: string): Signal[
     ["HENRYHUB", "ICLN", "Gas–renewables link"],
     ["BRENT", "GOLD", "Oil–gold link"],
   ];
-  const today = asOf ?? new Date().toISOString().slice(0, 10);
   const shift = (d: number) => {
-    const t = new Date(`${today}T00:00:00Z`);
+    const t = new Date(`${asOf}T00:00:00Z`);
     t.setUTCDate(t.getUTCDate() - d);
     return t.toISOString().slice(0, 10);
   };
   for (const [aId, bId, label] of PAIRS) {
     const a = all.get(aId), b = all.get(bId);
     if (!a || !b) continue;
+    // One return basis for both windows so Δρ compares like with like.
     const long = observedCorrelation(a, b, shift(365));
-    const short = observedCorrelation(a, b, shift(120));
+    const short = observedCorrelation(a, b, shift(120), shift(365));
     const cLong = long?.rho;
     const cShort = short?.rho;
     if (cLong == null || cShort == null) continue;

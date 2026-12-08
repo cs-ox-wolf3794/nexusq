@@ -44,6 +44,42 @@ commit it).
 - Mobile: verify at 375px before calling UI work done (grid tracks need `minmax(0,1fr)`;
   the page must never scroll horizontally).
 
+## Session 8 (2026-12-08): improvement plan Phase 1 — DONE, uncommitted — read this first
+
+The app now has 4 workspaces (NexSum home, NexSI, Nexus Signal, Evidence & methods),
+EN/NB locales, NOK display, 5-min quote refresh (12–24 UTC weekdays) + Cloudflare
+watchdog. Sections below about August are history. The working plan lives in
+`plans/revolut-of-market-intelligence.md` (**gitignored**, like docs/) — read it first.
+
+Phase 1 changes (all verified: tsc, oxlint, 327 tests + coverage floor, build, browser):
+- **Data loading**: `snapshot.ts` caches verified files by `name@sha256`; only changed
+  files are fetched; hashed URLs are browser-cacheable (manifest stays no-store);
+  `seriesMap` identity is reused when no series changed. Optional files failing on
+  FIRST load → null, not a dead dashboard.
+- **Memo rule**: never key analytics/chart memos on the 60 s `now`; key on the OUTCOME
+  of time gates (`eligibleKey`, `fxActive`, …). `EChart` `zoomKey` keeps slider zoom
+  across data refreshes.
+- **Bundles**: ECharts is tree-shaken via `src/lib/echarts.ts` — register any new
+  chart/component there (ECharts silently ignores unregistered ones). NB dictionary is
+  a lazy chunk: `loadLanguage()` (main.tsx awaits it before first render).
+- **Tokens**: `theme.css` is the ONE color/type token source (the old duplicate in
+  research-system.css was the one actually rendering; values kept). Spacing/radius/
+  layout tokens live in workspace.css. Heatmap ramp = `--diverge-neg/-neg-soft/-pos-soft/-pos`.
+- **Signal engine 2026-12-08.1** (Methodology change log has before/after backtest):
+  latestZ excludes the latest point from its baseline; seasonalZ picks prior-year peers
+  by elapsed time; Δρ uses one return basis; `computeSignals(all, asOf)` — asOf required.
+- **Pipeline**: per-scope concurrency (`nexusq-data-quotes|full`); publish via
+  `scripts/commit-data.sh` (re-apply this run's files on latest main, rebuild+validate
+  manifest, retry push) — never reintroduce `git pull --rebase` there. Actions pinned by
+  SHA + Dependabot; pypdf hash-pinned (`scripts/requirements-refresh.txt`). Deploys
+  coalesce (`cancel-in-progress: false`). New secondary series may be absent on first
+  fetch; health.json ignores stale-only flags (`staleSeries`).
+- **Watchdog**: cancels stalled runs and re-dispatches; optional `ALERT_WEBHOOK_URL`
+  Worker secret for alerts. Needs `npx wrangler deploy` in ops/refresh-watchdog to go live.
+- **Exchange calendar**: reviewed coverage is `CALENDAR_COVERAGE` (2026–2028); a test
+  fails 12 months before it ends — extend EARLY/CLOSED + the range together.
+- CI now runs `npm run lint` and `vitest --coverage` (floor in vite.config.ts).
+
 ## Session 7 (2026-08-03): refresh-data.yml failure — FIXED, uncommitted
 
 **Symptom**: refresh-data.yml run failed, exit code 1 at step `node scripts/refresh-data.mjs`;

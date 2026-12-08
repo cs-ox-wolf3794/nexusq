@@ -28,6 +28,8 @@ function fixture(minutes=-5, runs: object[]=[]) {
     if(name in texts)return new Response(texts[name as keyof typeof texts]);
     if(url.pathname.endsWith('/actions/runs'))return Response.json({total_count:runs.length,workflow_runs:runs});
     if(url.pathname.endsWith('/dispatches')&&options?.method==='POST')return new Response(null,{status:204});
+    if(/\/actions\/runs\/\d+\/cancel$/.test(url.pathname)&&options?.method==='POST')return new Response(null,{status:202});
+    if(url.hostname==='alerts.example'&&options?.method==='POST')return new Response(null,{status:200});
     throw Error(`Unexpected request: ${url.pathname}`);
   });
   return {fetcher,texts,manifest};
@@ -158,11 +160,58 @@ describe('Cloudflare recovery transport',()=>{
       expect(denied.mock.calls.some(([,options])=>options?.method==='POST')).toBe(false);
     }
   });
-  it('avoids duplicate dispatch and explicitly reports stalled runs',async()=>{
+  it('avoids duplicate dispatch while a refresh is running normally',async()=>{
     const run={id:99,head_branch:'main',status:'in_progress',created_at:at(-3),path:'.github/workflows/refresh-data.yml'};
     const f=fixture(-5,[run]);
     expect(await checkAndRecover(event,env,f.fetcher,now)).toMatchObject({action:'in_progress',runId:99});
     expect(f.fetcher.mock.calls.some(([,options])=>options?.method==='POST')).toBe(false);
-    await expect(checkAndRecover(event,env,fixture(-5,[{...run,created_at:at(-23)}]).fetcher,now)).rejects.toThrow('stalled');
+  });
+  it('cancels a stalled run and dispatches recovery instead of giving up (2026-12-07 outage)',async()=>{
+    const stalled={id:99,head_branch:'main',status:'queued',created_at:at(-23),path:'.github/workflows/refresh-data.yml'};
+    const f=fixture(-30,[stalled]);
+    expect(await checkAndRecover(event,env,f.fetcher,now)).toMatchObject({action:'dispatched',mode:'quotes',cancelledRunId:99});
+    const posts=f.fetcher.mock.calls.filter(([,options])=>options?.method==='POST').map(([url])=>new URL(String(url)).pathname);
+    expect(posts).toEqual([`/repos/cs-ox-wolf3794/nexusq/actions/runs/99/cancel`,'/repos/cs-ox-wolf3794/nexusq/actions/workflows/backup-refresh.yml/dispatches']);
+  });
+  it('still recovers when the stalled run finished before it could be cancelled',async()=>{
+    const stalled={id:99,head_branch:'main',status:'queued',created_at:at(-23),path:'.github/workflows/refresh-data.yml'};
+    const f=fixture(-30,[stalled]);
+    const raced=vi.fn((url: RequestInfo | URL,options?: RequestInit)=>String(url).endsWith('/cancel')?Promise.resolve(new Response(null,{status:409})):f.fetcher(url,options));
+    expect(await checkAndRecover(event,env,raced,now)).toMatchObject({action:'dispatched',cancelledRunId:99});
+  });
+});
+
+describe('Operator alerts',()=>{
+  const alerting={...env,ALERT_WEBHOOK_URL:'https://alerts.example/hook'};
+  const alertCalls=(f: ReturnType<typeof fixture>)=>f.fetcher.mock.calls.filter(([url])=>String(url).startsWith('https://alerts.example'));
+  it('alerts when quotes breach the age threshold, without leaking secrets',async()=>{
+    const f=fixture(-25);
+    await checkAndRecover(event,alerting,f.fetcher,now); // now = :00, first tick of the half hour
+    const calls=alertCalls(f);
+    expect(calls).toHaveLength(1);
+    const body=String(calls[0][1]!.body);
+    expect(JSON.parse(body).text).toContain('quotes are 25 min old');
+    expect(body).not.toContain(secret);expect(body).not.toContain(env.GITHUB_ACTIONS_TOKEN);
+  });
+  it('stays quiet for a routine quote refresh and when no webhook is configured',async()=>{
+    const routine=fixture(-5);
+    await checkAndRecover(event,alerting,routine.fetcher,now);
+    expect(alertCalls(routine)).toHaveLength(0);
+    const unconfigured=fixture(-25);
+    await checkAndRecover(event,env,unconfigured.fetcher,now);
+    expect(alertCalls(unconfigured)).toHaveLength(0);
+  });
+  it('throttles to one alert per half hour without stored state',async()=>{
+    for(const [offset,expected] of [[0,1],[5,0],[25,0],[30,1]] as const){
+      const f=fixture(-25-offset);
+      const later=now+offset*60000;
+      await checkAndRecover({...event,scheduledTime:later},alerting,f.fetcher,later);
+      expect(alertCalls(f)).toHaveLength(expected);
+    }
+  });
+  it('never lets a failing webhook block recovery',async()=>{
+    const f=fixture(-25);
+    const broken=vi.fn((url: RequestInfo | URL,options?: RequestInit)=>String(url).startsWith('https://alerts.example')?Promise.reject(Error('network')):f.fetcher(url,options));
+    expect(await checkAndRecover(event,alerting,broken,now)).toMatchObject({action:'dispatched'});
   });
 });

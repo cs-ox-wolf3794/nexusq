@@ -3,6 +3,9 @@ import { computeMarketState, percentileOf } from "../state";
 import { computeSignals, seasonalZ } from "../signals";
 import type { CotMarket, Series } from "../data";
 
+// Fixed as-of date after every fixture observation: signal output must never depend on the wall clock.
+const signalsAt = (all: Map<string, Series>) => computeSignals(all, "2030-01-01");
+
 function dailySeries(id: string, values: number[], startDate = "2022-01-01"): Series {
   const d0 = Date.parse(`${startDate}T00:00:00Z`);
   const points: [string, number][] = values.map((v, i) => [
@@ -93,7 +96,7 @@ describe("Inventory divergence signal", () => {
     // glut: flat seasonal history then last value +massive; price: quiet then rich
     const inv = weeklySeries("USCRUDESTOCKS", [...Array.from({ length: 400 }, (_, i) => 400 + (i % 5)), 480]);
     const richPx = dailySeries("WTI", [...Array.from({ length: 400 }, (_, i) => 70 + (i % 2 === 0 ? 0.3 : -0.3)), ...Array.from({ length: 5 }, () => 78)]);
-    const sigs = computeSignals(new Map([["USCRUDESTOCKS", inv], ["WTI", richPx]]));
+    const sigs = signalsAt(new Map([["USCRUDESTOCKS", inv], ["WTI", richPx]]));
     const div = sigs.find((s) => s.kind === "Inventory divergence");
     expect(div).toBeDefined();
     expect(div!.detail).toContain("High inventories and high price");
@@ -101,7 +104,7 @@ describe("Inventory divergence signal", () => {
 
     // same glut but CHEAP price → no divergence signal (fundamentals agree with price)
     const cheapPx = dailySeries("WTI", [...Array.from({ length: 400 }, (_, i) => 70 + (i % 2 === 0 ? 0.3 : -0.3)), ...Array.from({ length: 5 }, () => 62)]);
-    const sigs2 = computeSignals(new Map([["USCRUDESTOCKS", inv], ["WTI", cheapPx]]));
+    const sigs2 = signalsAt(new Map([["USCRUDESTOCKS", inv], ["WTI", cheapPx]]));
     expect(sigs2.find((s) => s.kind === "Inventory divergence")).toBeUndefined();
   });
 });

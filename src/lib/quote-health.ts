@@ -1,11 +1,11 @@
-import { easternTime, scheduledEquityClose } from './nexsi-explanation';
+import { calendarCovers, easternTime, scheduledEquityClose } from './nexsi-explanation';
 import type { QuoteFile } from './snapshot';
 import { isEnergyQuote } from './energy-quotes';
 
 export function scheduledUsMarketOpen(now:number) {
   if(!Number.isFinite(now))return false;
   const local=easternTime(new Date(now).toISOString());
-  if(!local||Number(local.date.slice(0,4))<2026||Number(local.date.slice(0,4))>2028)return false;
+  if(!local||!calendarCovers(local.date))return false;
   const close=scheduledEquityClose(local.date);
   return close!==null&&local.minute>=570&&local.minute<close;
 }

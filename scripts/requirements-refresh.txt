@@ -1,0 +1,4 @@
+# Python dependencies of the full refresh (installed with --require-hashes).
+# pypdf: pure-Python wheel (py3-none-any), so one hash covers every runner OS.
+# Bump: pip download pypdf==<v> --no-deps --only-binary=:all: and update the sha256.
+pypdf==6.21.4 --hash=sha256:33e4fb41ca352810eb4e9838aa0d82d6888a5f8bf682f43e99cce5faa666255c

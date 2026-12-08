@@ -26,7 +26,7 @@ import { ActivityCenter, ResearchToast, ResearchAlert, SessionClock, StatusMark 
 import { PreferencesControl, CurrencyNotice } from './components/Preferences';
 import { FxContext } from './lib/money';
 import { usePreferences } from './lib/preferences';
-import { displayAmount } from './lib/fx';
+import { displayAmount, validFx } from './lib/fx';
 
 
 // Load analysis workspaces on demand; the research desk does not require charts.
@@ -102,11 +102,25 @@ export default function App() {
   const forecasts = snapshot?.forecasts ?? null;
   const impact = snapshot ? snapshot.impact : undefined;
   const backtest = snapshot ? (snapshot.backtest?.engineVersion === ENGINE_VERSION && snapshot.backtest.inputSnapshot === snapshot.catalog.generated ? snapshot.backtest : null) : undefined;
-  const cot = useMemo(() => snapshot?.cot ? { ...snapshot.cot, markets: Object.fromEntries(
-    Object.entries(snapshot.cot.markets).filter(([id, market]) => !market.refreshFailed && !freshness(`COT_${id}`, market.lastUpdated, now).stale)
-  ) } : null, [snapshot, now]);
-  const analyticalMap = useMemo(() => new Map([...seriesMap].filter(([, series]) => analysisEligibility(series, quality, now).eligible)), [seriesMap, quality, now]);
-  const signals = useMemo(() => snapshot ? computeSignals(analyticalMap, new Date(now).toISOString().slice(0, 10)) : null, [snapshot, analyticalMap, now]);
+  // Time gates (staleness, FX validity, forecast currency) are re-checked on every
+  // clock tick, but derived analytics and chart options rebuild only when a gate's
+  // OUTCOME changes. Keying memos on the raw 60s clock recomputed every signal and
+  // replaced the overlay chart each minute, resetting the user's zoom.
+  const snapshotCot = snapshot?.cot ?? null;
+  const cotKey = snapshotCot ? Object.entries(snapshotCot.markets).filter(([id, market]) => !market.refreshFailed && !freshness(`COT_${id}`, market.lastUpdated, now).stale).map(([id]) => id).join(",") : "";
+  const cot = useMemo(() => {
+    if (!snapshotCot) return null;
+    const keep = new Set(cotKey.split(","));
+    return { ...snapshotCot, markets: Object.fromEntries(Object.entries(snapshotCot.markets).filter(([id]) => keep.has(id))) };
+  }, [snapshotCot, cotKey]);
+  const eligibleKey = [...seriesMap.values()].filter((series) => analysisEligibility(series, quality, now).eligible).map((series) => series.id).join(",");
+  const analyticalMap = useMemo(() => {
+    const keep = new Set(eligibleKey.split(","));
+    return new Map([...seriesMap].filter(([id]) => keep.has(id)));
+  }, [seriesMap, eligibleKey]);
+  const analysisDay = new Date(now).toISOString().slice(0, 10);
+  const hasSnapshot = snapshot !== null;
+  const signals = useMemo(() => hasSnapshot ? computeSignals(analyticalMap, analysisDay) : null, [hasSnapshot, analyticalMap, analysisDay]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>(() => parseHash().ids ?? DEFAULT_SELECTION);
   const [transform, setTransform] = useState<Transform>(() => parseHash().transform ?? "index");
@@ -287,28 +301,36 @@ export default function App() {
   const effectiveTransform = comparableTransform(selectedSeries, transform);
   const containsRates = selectedSeries.some(isRateSeries);
 
+  const fx = snapshot?.fx ?? null;
+  // displayAmount() reads the clock only through FX validity; key on that outcome.
+  const fxActive = validFx(fx, now);
   const overlayItems: OverlaySeries[] = useMemo(
     () => selectedSeries.map((s) => ({
-      series: effectiveTransform === 'raw' ? {...s,unit:displayAmount(1,s.unit,prefs.currency,snapshot?.fx,now).unit} : s,
-      points: overlayPoints(s, effectiveTransform, from).map(([d,v])=>[d,effectiveTransform === 'raw' ? displayAmount(v,s.unit,prefs.currency,snapshot?.fx,now).value : v]),
+      series: effectiveTransform === 'raw' ? {...s,unit:displayAmount(1,s.unit,prefs.currency,fxActive?fx:null).unit} : s,
+      points: overlayPoints(s, effectiveTransform, from).map(([d,v])=>[d,effectiveTransform === 'raw' ? displayAmount(v,s.unit,prefs.currency,fxActive?fx:null).value : v]),
       color: slotMap.current.get(s.id) ?? SLOT_VARS[0],
     })),
-    [selectedSeries, from, effectiveTransform, prefs.currency, snapshot?.fx, now],
+    [selectedSeries, from, effectiveTransform, prefs.currency, fx, fxActive],
   );
 
   // Projections only make sense on comparable level scales (raw / indexed).
   const projectionAllowed = effectiveTransform === "raw" || effectiveTransform === "index";
+  const currentForecastKey = forecasts ? selectedSeries.filter((s) => {
+    const fc = forecasts.series[s.id];
+    if (!fc) return false;
+    return fc.kind === "model" ? recentTimestamp(fc.issuedAt, 72 * 3600000, now) : externalForecastCurrent(fc, now);
+  }).map((s) => s.id).join(",") : "";
   const projections: Projection[] = useMemo(() => {
     if (!projectionOn || !projectionAllowed || !forecasts) return [];
+    const current = new Set(currentForecastKey.split(","));
     const out: Projection[] = [];
     for (const s of selectedSeries) {
       const fc = forecasts.series[s.id];
-      if (!fc || !analyticalMap.has(s.id)) continue;
-      if (fc.kind === "model" && (fc.asOf !== s.lastUpdated || !recentTimestamp(fc.issuedAt, 72 * 3600000, now))) continue;
-      if (fc.kind === "external" && !externalForecastCurrent(fc, now)) continue;
+      if (!fc || !analyticalMap.has(s.id) || !current.has(s.id)) continue;
+      if (fc.kind === "model" && fc.asOf !== s.lastUpdated) continue;
       const base = overlayPoints(s, "raw", from)[0]?.[1];
       if (effectiveTransform === "index" && !(base > 0)) continue;
-      const scale = (v: number) => (effectiveTransform === "index" ? (v / base) * 100 : displayAmount(v,s.unit,prefs.currency,snapshot?.fx,now).value);
+      const scale = (v: number) => (effectiveTransform === "index" ? (v / base) * 100 : displayAmount(v,s.unit,prefs.currency,fxActive?fx:null).value);
       const color = slotMap.current.get(s.id) ?? SLOT_VARS[0];
       if (fc.kind === "model") {
         out.push({
@@ -326,7 +348,7 @@ export default function App() {
       }
     }
     return out;
-  }, [projectionOn, projectionAllowed, forecasts, selectedSeries, analyticalMap, now, from, effectiveTransform, prefs.currency, snapshot?.fx]);
+  }, [projectionOn, projectionAllowed, forecasts, selectedSeries, analyticalMap, currentForecastKey, from, effectiveTransform, prefs.currency, fx, fxActive]);
 
   return (
     <FxContext.Provider value={{fx:snapshot?.fx??null,now,loading:!snapshot&&!loadError}}><div className="app app-shell" data-density={density}>

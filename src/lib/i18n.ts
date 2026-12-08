@@ -1,16 +1,33 @@
 import type { ReactNode } from 'react';
-import { locale, number } from './preferences';
-import { nb } from './locales/nb';
-const lowerCaseMessages = new Map(Object.entries(nb).map(([key,value])=>[key.toLowerCase(),value]));
+import { locale, number, registerLanguageLoader, type Language } from './preferences';
+
+// The Norwegian dictionary (~200 KB) is code-split and loaded only when nb-NO is
+// selected (main.tsx awaits it before first render when it is the saved language).
+let nb: Record<string, string> = {};
+let lowerCaseMessages = new Map<string, string>();
+let templates: { pattern: RegExp; keys: string[]; value: string; weight: number }[] = [];
+let nbLoad: Promise<void> | null = null;
 
 // Source-language message keys keep copy reviewable. Unknown source material is
 // preserved verbatim. No DOM rewriting, network translation or model-input changes.
-const templates = Object.entries(nb).filter(([key]) => /\{\d+\}/.test(key)).map(([key, value]) => {
-  const parts = key.split(/(\{\d+\})/g);
-  const keys: string[] = [];
-  const source = parts.map(part => /^\{\d+\}$/.test(part) ? (keys.push(part), '(.*?)') : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
-  return { pattern: new RegExp('^' + source + '$', 's'), keys, value, weight: key.replace(/\{\d+\}/g, '').length };
-}).sort((a,b) => b.weight - a.weight);
+function install(dictionary: Record<string, string>) {
+  nb = dictionary;
+  lowerCaseMessages = new Map(Object.entries(nb).map(([key,value])=>[key.toLowerCase(),value]));
+  templates = Object.entries(nb).filter(([key]) => /\{\d+\}/.test(key)).map(([key, value]) => {
+    const parts = key.split(/(\{\d+\})/g);
+    const keys: string[] = [];
+    const source = parts.map(part => /^\{\d+\}$/.test(part) ? (keys.push(part), '(.*?)') : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
+    return { pattern: new RegExp('^' + source + '$', 's'), keys, value, weight: key.replace(/\{\d+\}/g, '').length };
+  }).sort((a,b) => b.weight - a.weight);
+}
+/** Resolve once the dictionary for `language` is available. Never rejects: on a
+ *  failed chunk load the UI stays in the English source copy and a later call retries. */
+export function loadLanguage(language: Language): Promise<void> {
+  if (language !== 'nb-NO') return Promise.resolve();
+  nbLoad ??= import('./locales/nb').then(m => install(m.nb)).catch(() => { nbLoad = null; });
+  return nbLoad;
+}
+registerLanguageLoader(loadLanguage);
 export function translate(text: string | undefined, language = locale(), depth = 0): string {
   if (text === undefined) return "";
   if (language === 'en-US' || !text.trim()) return text;

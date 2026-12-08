@@ -146,16 +146,23 @@ export function seriesCadence(s: Series): "daily" | "weekly" | "monthly" | "annu
   return median < 4 ? "daily" : median < 10 ? "weekly" : median < 45 ? "monthly" : "annual";
 }
 
-/** Pairwise common endpoints, no forward filling and no mixed-frequency inference. */
-export function observedCorrelation(a: Series, b: Series, from: string): { rho: number; n: number; asOf: string; basis: string } | null {
+/** Pairwise common endpoints, no forward filling and no mixed-frequency inference.
+ *  `basisFrom` (≤ `from`): the log-return vs difference choice is made over this wider
+ *  window, so correlations compared across windows (e.g. 120d vs 1y Δρ) share one
+ *  basis. Without it, a ≤0 print (WTI −36.98 on 2020-04-20) in only the long window
+ *  would compare differences against log returns. */
+export function observedCorrelation(a: Series, b: Series, from: string, basisFrom: string = from): { rho: number; n: number; asOf: string; basis: string } | null {
   const cadence = seriesCadence(a);
   if (cadence !== seriesCadence(b)) return null;
-  const aPoints = (a.adjustedPoints ?? a.points).filter(([d]) => d >= from);
-  const bMap = new Map((b.adjustedPoints ?? b.points).filter(([d]) => d >= from));
-  const matched = aPoints.filter(([d]) => bMap.has(d));
+  const start = basisFrom < from ? basisFrom : from;
+  const aAll = (a.adjustedPoints ?? a.points).filter(([d]) => d >= start);
+  const bAll = new Map((b.adjustedPoints ?? b.points).filter(([d]) => d >= start));
+  const basisMatched = aAll.filter(([d]) => bAll.has(d));
   const usesLog = (s: Series, values: number[]) => !isRateSeries(s) && values.every((v) => v > 0);
-  const logA = usesLog(a, matched.map((p) => p[1]));
-  const logB = usesLog(b, matched.map(([d]) => bMap.get(d)!));
+  const logA = usesLog(a, basisMatched.map((p) => p[1]));
+  const logB = usesLog(b, basisMatched.map(([d]) => bAll.get(d)!));
+  const bMap = new Map([...bAll].filter(([d]) => d >= from));
+  const matched = basisMatched.filter(([d]) => d >= from);
   const maxGap = { daily: 7, weekly: 10, monthly: 35, annual: 370 }[cadence];
   const ra: number[] = [], rb: number[] = [];
   let asOf = "";

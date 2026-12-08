@@ -1,4 +1,4 @@
-import { easternTime, scheduledEquityClose } from './nexsi-explanation';
+import { calendarCovers, easternTime, scheduledEquityClose } from './nexsi-explanation';
 import { validDate, analysisEligibility } from './quality';
 import { nexsiStatus } from './nexsi-quality';
 import { externalForecastCurrent } from './forecast';
@@ -37,7 +37,7 @@ export function elapsedLabel(value: string | null | undefined, now: number) {
 export function usCashSession(now: number) {
   if (!Number.isFinite(now)) return {phase:'unknown',label:'Session unverified'} as const;
   const t = easternTime(new Date(now).toISOString());
-  if (!t || Number(t.date.slice(0,4)) < 2026 || Number(t.date.slice(0,4)) > 2028) return {phase:'unknown',label:'Session unverified'} as const;
+  if (!t || !calendarCovers(t.date)) return {phase:'unknown',label:'Session unverified'} as const;
   const close = scheduledEquityClose(t.date);
   return close !== null && t.minute >= 570 && t.minute < close
     ? {phase:'open',label:'US cash · scheduled open'} as const

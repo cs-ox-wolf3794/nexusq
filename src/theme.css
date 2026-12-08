@@ -1,77 +1,49 @@
-/* NexusQ design tokens — reference dataviz palette (validated light + dark). */
+/* NexusQ design tokens: the ONE source of truth for color and type tokens (spacing, radius and layout tokens: workspace.css).
+   (Until 2026-12 a second, divergent token set in research-system.css overrode this
+   file; the values below are the ones that were actually rendering, so the
+   consolidation changed nothing visually.) Read in JS via readTokens(); never
+   hardcode hex in components. Light first, then dark for the OS preference and for
+   an explicit data-theme="dark". */
 :root {
   color-scheme: light;
-  --page: #f9f9f7;
-  --surface-1: #fcfcfb;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
-  --text-muted: #898781;
-  --gridline: #e1e0d9;
-  --baseline: #c3c2b7;
-  --border: rgba(11, 11, 11, 0.1);
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-4: #eda100;
-  --series-5: #e87ba4;
-  --series-6: #008300;
-  --accent: #2a78d6;
-  --accent-deep: #0d366b;
-  --diverge-neutral: #f0efec;
-  --status-good: #0ca30c;
-  --status-warning: #fab219;
-  --status-serious: #ec835a;
-  --status-critical: #d03b3b;
-  --delta-up: #006300;
-  --diverge-red: #e34948;
-  --chip-wash: rgba(42, 120, 214, 0.1);
+  --font-ui: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-number: 'IBM Plex Mono', Consolas, monospace;
+  --page: #e2e8ef; --surface-1: #f1f4f8; --surface-2: #e6ecf3; --surface-hover: #d9e3f0;
+  --text-primary: #14283e; --text-secondary: #3e536b; --text-muted: #4c627b;
+  --gridline: #c4cfdd; --baseline: #8598b0; --border: #c4cfdd;
+  --accent: #275bc8; --accent-deep: #204eab; --chip-wash: #275bc810;
+  --series-1: #3364c4; --series-2: #9f551c; --series-3: #18846e; --series-4: #9a790d; --series-5: #865fba; --series-6: #b44e77;
+  --status-good: #147752; --status-warning: #935b17; --status-serious: #a94729; --status-critical: #b52c45;
+  --delta-up: #147752; --diverge-red: #ba314c; --diverge-neutral: #dce5f0;
+  /* Correlation heatmap ramp: −1 → −0.5 → 0 (--diverge-neutral) → +0.5 → +1. */
+  --diverge-neg: #2a78d6; --diverge-neg-soft: #9ec5f4; --diverge-pos-soft: #eda9a8; --diverge-pos: #e34948;
+  --warning-wash: #ae6c1010; --critical-wash: #ba314c0b;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page: #0d0d0d;
-    --surface-1: #1a1a19;
-    --text-primary: #ffffff;
-    --text-secondary: #c3c2b7;
-    --text-muted: #898781;
-    --gridline: #2c2c2a;
-    --baseline: #383835;
-    --border: rgba(255, 255, 255, 0.1);
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
-    --series-4: #c98500;
-    --series-5: #d55181;
-    --series-6: #008300;
-    --accent: #3987e5;
-    --accent-deep: #86b6ef;
-    --diverge-neutral: #383835;
-    --delta-up: #0ca30c;
-    --chip-wash: rgba(57, 135, 229, 0.16);
+    --page: #080e16; --surface-1: #0e1824; --surface-2: #142131; --surface-hover: #1c2e44;
+    --text-primary: #e4edf7; --text-secondary: #aebfd2; --text-muted: #879db5;
+    --gridline: #26394e; --baseline: #506783; --border: #26394e;
+    --accent: #7da8ff; --accent-deep: #a6c4ff; --chip-wash: #7da8ff12;
+    --series-1: #729dff; --series-2: #efad73; --series-3: #55c8a5; --series-4: #d8ba60; --series-5: #aa96eb; --series-6: #e189ad;
+    --status-good: #65c8a1; --status-warning: #edb669; --status-serious: #f19f79; --status-critical: #ff7b8f;
+    --delta-up: #65c8a1; --diverge-red: #ff7b8f; --diverge-neutral: #304055;
+    --diverge-neg: #3987e5; --diverge-neg-soft: #28527f; --diverge-pos-soft: #7f3535; --diverge-pos: #e66767;
+    --warning-wash: #edb66909; --critical-wash: #ff7b8f0b;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d0d0d;
-  --surface-1: #1a1a19;
-  --text-primary: #ffffff;
-  --text-secondary: #c3c2b7;
-  --text-muted: #898781;
-  --gridline: #2c2c2a;
-  --baseline: #383835;
-  --border: rgba(255, 255, 255, 0.1);
-  --series-1: #3987e5;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --series-4: #c98500;
-  --series-5: #d55181;
-  --series-6: #008300;
-  --accent: #3987e5;
-  --accent-deep: #86b6ef;
-  --diverge-neutral: #383835;
-  --delta-up: #0ca30c;
-  --diverge-red: #e66767;
-  --chip-wash: rgba(57, 135, 229, 0.16);
+  --page: #080e16; --surface-1: #0e1824; --surface-2: #142131; --surface-hover: #1c2e44;
+  --text-primary: #e4edf7; --text-secondary: #aebfd2; --text-muted: #879db5;
+  --gridline: #26394e; --baseline: #506783; --border: #26394e;
+  --accent: #7da8ff; --accent-deep: #a6c4ff; --chip-wash: #7da8ff12;
+  --series-1: #729dff; --series-2: #efad73; --series-3: #55c8a5; --series-4: #d8ba60; --series-5: #aa96eb; --series-6: #e189ad;
+  --status-good: #65c8a1; --status-warning: #edb669; --status-serious: #f19f79; --status-critical: #ff7b8f;
+  --delta-up: #65c8a1; --diverge-red: #ff7b8f; --diverge-neutral: #304055;
+  --diverge-neg: #3987e5; --diverge-neg-soft: #28527f; --diverge-pos-soft: #7f3535; --diverge-pos: #e66767;
+  --warning-wash: #edb66909; --critical-wash: #ff7b8f0b;
 }
 
 * { box-sizing: border-box; }
