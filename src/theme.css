@@ -7,9 +7,13 @@
 :root {
   color-scheme: light;
   --font-ui: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+<<<<<<< HEAD
   /* 3.0: figures use tabular Sans (hero numbers, prices); Mono is reserved for tables. */
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   --font-number: var(--font-ui);
+=======
+  --font-number: 'IBM Plex Mono', Consolas, monospace;
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
   --page: #e2e8ef; --surface-1: #f1f4f8; --surface-2: #e6ecf3; --surface-hover: #d9e3f0;
   --text-primary: #14283e; --text-secondary: #3e536b; --text-muted: #4c627b;
   --gridline: #c4cfdd; --baseline: #8598b0; --border: #c4cfdd;
@@ -20,6 +24,7 @@
   /* Correlation heatmap ramp: −1 → −0.5 → 0 (--diverge-neutral) → +0.5 → +1. */
   --diverge-neg: #2a78d6; --diverge-neg-soft: #9ec5f4; --diverge-pos-soft: #eda9a8; --diverge-pos: #e34948;
   --warning-wash: #ae6c1010; --critical-wash: #ba314c0b;
+<<<<<<< HEAD
   /* 3.0 surfaces: elevated cards on a deeper page, app chrome, overlays. */
   --card: #fbfcfe; --card-pressed: #eef2f7; --nav-bg: #f4f6faeb; --scrim: #0b141f8c;
   --shadow-card: 0 1px 2px #14283e0f, 0 6px 20px #14283e0d; --shadow-sheet: 0 -8px 40px #14283e2e;
@@ -29,6 +34,8 @@
   /* 3.1.1: navigation rail surface, interactive hover/press wash, sheet edge. */
   --rail-bg: #f8fafd; --rail-edge: #b4c2d4; --hover-wash: #275bc817; --press-wash: #275bc826; --sheet-edge: #b4c2d4;
   --page-glow: radial-gradient(1200px 600px at 85% -10%, #275bc814, transparent 60%);
+=======
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -42,6 +49,7 @@
     --delta-up: #65c8a1; --diverge-red: #ff7b8f; --diverge-neutral: #304055;
     --diverge-neg: #3987e5; --diverge-neg-soft: #28527f; --diverge-pos-soft: #7f3535; --diverge-pos: #e66767;
     --warning-wash: #edb66909; --critical-wash: #ff7b8f0b;
+<<<<<<< HEAD
     --card: #101b29; --card-pressed: #16263a; --nav-bg: #0a121ceb; --scrim: #000000a6;
     --shadow-card: 0 1px 0 #ffffff08 inset, 0 8px 24px #0000004d; --shadow-sheet: 0 -8px 40px #00000080;
     --delta-down: #ff7b8f;
@@ -49,6 +57,8 @@
     --card-hover: #13223a; --on-status: #060b12; --card-edge: #ffffff14; --glow: #7da8ff26;
     --rail-bg: #0d1726; --rail-edge: #ffffff1f; --hover-wash: #7da8ff1f; --press-wash: #7da8ff33; --sheet-edge: #7da8ff47;
     --page-glow: radial-gradient(1100px 620px at 80% -8%, #275bc833, transparent 62%), radial-gradient(900px 520px at -10% 110%, #18846e1f, transparent 60%);
+=======
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
   }
 }
 :root[data-theme="dark"] {
@@ -62,6 +72,7 @@
   --delta-up: #65c8a1; --diverge-red: #ff7b8f; --diverge-neutral: #304055;
   --diverge-neg: #3987e5; --diverge-neg-soft: #28527f; --diverge-pos-soft: #7f3535; --diverge-pos: #e66767;
   --warning-wash: #edb66909; --critical-wash: #ff7b8f0b;
+<<<<<<< HEAD
   --card: #101b29; --card-pressed: #16263a; --nav-bg: #0a121ceb; --scrim: #000000a6;
   --shadow-card: 0 1px 0 #ffffff08 inset, 0 8px 24px #0000004d; --shadow-sheet: 0 -8px 40px #00000080;
   --delta-down: #ff7b8f;
@@ -69,6 +80,8 @@
   --card-hover: #13223a; --on-status: #060b12; --card-edge: #ffffff14; --glow: #7da8ff26;
   --rail-bg: #0d1726; --rail-edge: #ffffff1f; --hover-wash: #7da8ff1f; --press-wash: #7da8ff33; --sheet-edge: #7da8ff47;
   --page-glow: radial-gradient(1100px 620px at 80% -8%, #275bc833, transparent 62%), radial-gradient(900px 520px at -10% 110%, #18846e1f, transparent 60%);
+=======
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
 }
 
 * { box-sizing: border-box; }

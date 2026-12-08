@@ -51,12 +51,15 @@ const verified = new Map<string, unknown>();
 /** Test hook: simulate a fresh client with an empty verified-file cache. */
 export function clearSnapshotCache() { verified.clear(); }
 
+<<<<<<< HEAD
 /** Large files only some screens need. They load when a screen asks for them (`include`)
  *  and are then kept current like every other file. impact.json is ~2.5 MB and serves
  *  only the exposure boards inside the energy asset sheets. */
 export const DEFERRED_FILES = ["impact.json"] as const;
 export type DeferredFile = (typeof DEFERRED_FILES)[number];
 
+=======
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
 /** All reads must match one published manifest; partial/mixed updates never enter React state. */
 export async function loadSnapshot(previous?: Snapshot, include: ReadonlySet<DeferredFile> = new Set()): Promise<Snapshot> {
   // Pages/CDN caches can outlive a deployment. Poll a new manifest URL while
@@ -66,8 +69,12 @@ export async function loadSnapshot(previous?: Snapshot, include: ReadonlySet<Def
   const revisionDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(manifest.files)));
   const revision = [...new Uint8Array(revisionDigest)].map((n) => n.toString(16).padStart(2, "0")).join("");
   if (revision !== manifest.revision) throw new Error("Manifest revision integrity check failed");
+<<<<<<< HEAD
   const wantImpact = include.has("impact.json");
   if (previous?.revision === manifest.revision && (!wantImpact || previous.impact !== undefined)) return previous;
+=======
+  if (previous?.revision === manifest.revision) return previous;
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
   const fetchVerified = async <T,>(name: string, expected: string): Promise<T> => {
     const key = `${name}@${expected}`;
     if (verified.has(key)) return verified.get(key) as T;

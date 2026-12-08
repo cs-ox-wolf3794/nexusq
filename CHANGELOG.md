@@ -1,5 +1,6 @@
 # NexusQ releases
 
+<<<<<<< HEAD
 ## 3.1.1 — 2026-12-08
 
 Second round of test-user feedback: four layout and contrast fixes. No analytics, data or URL changes.
@@ -141,6 +142,8 @@ Every earlier shared link opens the equivalent view:
 - **Offline:** a reload while offline rendered Today from the cached verified snapshot.
 - **Not yet verified in production:** the service worker on the custom domain and the first installs on iOS and Android. This entry will be updated after deployment.
 
+=======
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
 ## 2.1.4 — 2026-12-08
 
 Faster repeat loads, steadier charts during data refreshes, a corrected signal estimator and more reliable unattended publishing. Free sources, hosting and attribution models are unchanged.

@@ -42,14 +42,21 @@ describe("hash-addressed incremental loading", () => {
     }
   });
   it("renders the core dashboard on first load when an optional enrichment is unavailable", async () => {
+<<<<<<< HEAD
     setup(false, false, { "cot.json": "{}" }, ["cot.json"]);
     const snapshot = await loadSnapshot();
     expect(snapshot.cot).toBeNull();
+=======
+    setup(false, false, { "impact.json": "{}" }, ["impact.json"]);
+    const snapshot = await loadSnapshot();
+    expect(snapshot.impact).toBeNull();
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
     expect(snapshot.seriesMap.has("BRENT")).toBe(true);
   });
   it("keeps the previous snapshot whole when an optional file fails on a later poll", async () => {
     setup();
     const first = await loadSnapshot();
+<<<<<<< HEAD
     setup(false, false, { "cot.json": "{}" }, ["cot.json"]);
     await expect(loadSnapshot(first)).rejects.toThrow(/cot\.json/);
   });
@@ -78,6 +85,10 @@ describe("deferred files load only when a screen asks for them", () => {
     const next = await loadSnapshot(first, new Set(["impact.json"]));
     expect(next.impact).toBeNull();
     expect(next.catalog).toBe(first.catalog);
+=======
+    setup(false, false, { "impact.json": "{}" }, ["impact.json"]);
+    await expect(loadSnapshot(first)).rejects.toThrow(/impact\.json/);
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
   });
 });
 

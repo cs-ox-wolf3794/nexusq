@@ -44,6 +44,7 @@ commit it).
 - Mobile: verify at 375px before calling UI work done (grid tracks need `minmax(0,1fr)`;
   the page must never scroll horizontally).
 
+<<<<<<< HEAD
 ## Session 10b (2026-12-08): **3.1.1**, second round of test-user feedback
 
 - Markets rows: `.market-group` is a size container. At ≥720px (`@container`) rows add 1-year range, 1-year change and date (`trailingYear()` in lib/markets.ts). Don't re-cap the list width; e2e checks it fills ≥85% at 1280px.
@@ -104,6 +105,9 @@ The new layout has five workspaces: **Today · Markets · Companies · Alerts ·
 - **Verified**: tsc, lint, format, 361 vitest, 56 Playwright, Lighthouse mobile Perf 91–93 / A11y 100 / BP 100, installable (0 errors), offline reload OK. **Not yet verified in production**: the service worker on nexus.gygante.com and mobile installs.
 
 ## Session 8 (2026-12-08): improvement plan Phase 1 — DONE, uncommitted
+=======
+## Session 8 (2026-12-08): improvement plan Phase 1 — DONE, uncommitted — read this first
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
 
 The app now has 4 workspaces (NexSum home, NexSI, Nexus Signal, Evidence & methods),
 EN/NB locales, NOK display, 5-min quote refresh (12–24 UTC weekdays) + Cloudflare

@@ -1,9 +1,14 @@
 /// <reference types="vitest/config" />
+<<<<<<< HEAD
 import { defineConfig, type Plugin } from 'vite'
+=======
+import { defineConfig } from 'vite'
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
 import react from '@vitejs/plugin-react'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
+<<<<<<< HEAD
 /** Emits sw.js at build time with the shell precache list (index.html, the entry
  *  chunk + CSS, fonts, icons). Lazy chunks are cached on first use. The worker is
  *  only registered in production builds (see main.tsx). */
@@ -25,15 +30,22 @@ function serviceWorker(): Plugin {
   }
 }
 
+=======
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
 // Base path is "/" for the custom domain (nexus.gygante.com) and local dev.
 // A sub-path host (e.g. a GitHub Pages project site) would set NEXUSQ_BASE="/<repo>/";
 // the current deploy workflow does not need to.
 export default defineConfig({
   base: process.env.NEXUSQ_BASE ?? '/',
+<<<<<<< HEAD
   plugins: [react(), serviceWorker()],
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
+=======
+  plugins: [react()],
+  test: {
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
     coverage: {
       provider: 'v8',
       include: ['src/lib/**'],

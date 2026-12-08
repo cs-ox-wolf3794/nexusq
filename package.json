@@ -1,7 +1,11 @@
 {
   "name": "nexusq-gygante",
   "private": true,
+<<<<<<< HEAD
   "version": "3.1.1",
+=======
+  "version": "2.1.4",
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -32,7 +36,10 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
     "@vitest/coverage-v8": "4.1.10",
+<<<<<<< HEAD
     "jsdom": "26.1.0",
+=======
+>>>>>>> 7d72a61c8a71291b576561216eb98ae614f94143
     "oxlint": "^1.75.0",
     "prettier": "3.6.2",
     "tsx": "^4.23.4",
