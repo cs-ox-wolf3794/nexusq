@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21T06:36:22.555Z",
+  "generated": "2026-12-21T22:21:44.633Z",
   "series": [
     {
       "id": "BRENT",
@@ -10,8 +10,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
       "cadence": "daily",
       "lastUpdated": "2026-12-15",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 3541
     },
     {
@@ -23,8 +23,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/DCOILWTICO",
       "cadence": "daily",
       "lastUpdated": "2026-12-15",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 3483
     },
     {
@@ -36,8 +36,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/DHHNGSP",
       "cadence": "daily",
       "lastUpdated": "2026-12-15",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-18T20:34:20.238Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 3518
     },
     {
@@ -49,8 +49,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/PNGASEUUSDM",
       "cadence": "monthly",
       "lastUpdated": "2026-11-01",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-19T08:06:30.869Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 323
     },
     {
@@ -62,8 +62,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/PCOALAUUSDM",
       "cadence": "monthly",
       "lastUpdated": "2026-11-01",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 323
     },
     {
@@ -75,8 +75,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/PCOPPUSDM",
       "cadence": "monthly",
       "lastUpdated": "2026-11-01",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 323
     },
     {
@@ -88,8 +88,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/PWHEAMTUSDM",
       "cadence": "monthly",
       "lastUpdated": "2026-11-01",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-18T20:34:20.238Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 323
     },
     {
@@ -100,10 +100,10 @@
       "source": "FRED",
       "sourceUrl": "https://fred.stlouisfed.org/series/SP500",
       "cadence": "daily",
-      "lastUpdated": "2026-12-17",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
-      "count": 2513
+      "lastUpdated": "2026-12-18",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
+      "count": 2511
     },
     {
       "id": "NASDAQ",
@@ -114,8 +114,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/NASDAQCOM",
       "cadence": "daily",
       "lastUpdated": "2026-12-18",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 3514
     },
     {
@@ -126,10 +126,10 @@
       "source": "FRED",
       "sourceUrl": "https://fred.stlouisfed.org/series/VIXCLS",
       "cadence": "daily",
-      "lastUpdated": "2026-12-17",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
-      "count": 3546
+      "lastUpdated": "2026-12-18",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
+      "count": 3547
     },
     {
       "id": "UST10Y",
@@ -139,10 +139,10 @@
       "source": "FRED",
       "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
       "cadence": "daily",
-      "lastUpdated": "2026-12-17",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
-      "count": 3491
+      "lastUpdated": "2026-12-18",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
+      "count": 3492
     },
     {
       "id": "BREAKEVEN10Y",
@@ -152,10 +152,10 @@
       "source": "FRED",
       "sourceUrl": "https://fred.stlouisfed.org/series/T10YIE",
       "cadence": "daily",
-      "lastUpdated": "2026-12-18",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
-      "count": 3492
+      "lastUpdated": "2026-12-21",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
+      "count": 3493
     },
     {
       "id": "CPI",
@@ -166,8 +166,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/CPIAUCSL",
       "cadence": "monthly",
       "lastUpdated": "2026-11-01",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 322
     },
     {
@@ -179,8 +179,8 @@
       "sourceUrl": "https://fred.stlouisfed.org/series/INDPRO",
       "cadence": "monthly",
       "lastUpdated": "2026-11-01",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 323
     },
     {
@@ -191,10 +191,10 @@
       "source": "FRED",
       "sourceUrl": "https://fred.stlouisfed.org/series/DTWEXBGS",
       "cadence": "daily",
-      "lastUpdated": "2026-12-11",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-19T08:06:30.869Z",
-      "count": 3473
+      "lastUpdated": "2026-12-18",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
+      "count": 3478
     },
     {
       "id": "EURUSD",
@@ -204,10 +204,10 @@
       "source": "FRED",
       "sourceUrl": "https://fred.stlouisfed.org/series/DEXUSEU",
       "cadence": "daily",
-      "lastUpdated": "2026-12-11",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
-      "count": 3486
+      "lastUpdated": "2026-12-18",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
+      "count": 3491
     },
     {
       "id": "XLE",
@@ -217,12 +217,12 @@
       "source": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/XLE/",
       "cadence": "daily",
-      "lastUpdated": "2026-12-18",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "lastUpdated": "2026-12-21",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "priceBasis": "close",
       "returnBasis": "Yahoo adjusted close (splits and distributions)",
-      "count": 2514
+      "count": 2512
     },
     {
       "id": "ICLN",
@@ -232,12 +232,12 @@
       "source": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/ICLN/",
       "cadence": "daily",
-      "lastUpdated": "2026-12-18",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "lastUpdated": "2026-12-21",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "priceBasis": "close",
       "returnBasis": "Yahoo adjusted close (splits and distributions)",
-      "count": 2514
+      "count": 2512
     },
     {
       "id": "TAN",
@@ -247,12 +247,12 @@
       "source": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/TAN/",
       "cadence": "daily",
-      "lastUpdated": "2026-12-18",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "lastUpdated": "2026-12-21",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "priceBasis": "close",
       "returnBasis": "Yahoo adjusted close (splits and distributions)",
-      "count": 2514
+      "count": 2512
     },
     {
       "id": "GOLD",
@@ -262,12 +262,12 @@
       "source": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/GLD/",
       "cadence": "daily",
-      "lastUpdated": "2026-12-18",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "lastUpdated": "2026-12-21",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "priceBasis": "close",
       "returnBasis": "Yahoo adjusted close (splits and distributions)",
-      "count": 2514
+      "count": 2512
     },
     {
       "id": "GDP_USA",
@@ -278,8 +278,8 @@
       "sourceUrl": "https://api.worldbank.org/v2/country/USA/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5000",
       "cadence": "annual",
       "lastUpdated": "2025-12-31",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 26
     },
     {
@@ -291,8 +291,8 @@
       "sourceUrl": "https://api.worldbank.org/v2/country/CHN/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5000",
       "cadence": "annual",
       "lastUpdated": "2025-12-31",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 26
     },
     {
@@ -304,8 +304,8 @@
       "sourceUrl": "https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5000",
       "cadence": "annual",
       "lastUpdated": "2025-12-31",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 26
     },
     {
@@ -317,8 +317,8 @@
       "sourceUrl": "https://api.worldbank.org/v2/country/DEU/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5000",
       "cadence": "annual",
       "lastUpdated": "2025-12-31",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
-      "retrievedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
+      "retrievedAt": "2026-12-21T22:21:44.633Z",
       "count": 26
     },
     {
@@ -330,7 +330,7 @@
       "sourceUrl": "https://www.eia.gov/opendata/browser/petroleum/stoc/wstk",
       "cadence": "weekly",
       "lastUpdated": "2026-12-11",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
       "retrievedAt": "2026-12-18T20:34:20.238Z",
       "count": 676
     },
@@ -343,7 +343,7 @@
       "sourceUrl": "https://www.eia.gov/opendata/browser/natural-gas/stor/wkly",
       "cadence": "weekly",
       "lastUpdated": "2026-12-11",
-      "checkedAt": "2026-12-21T06:36:22.555Z",
+      "checkedAt": "2026-12-21T22:21:44.633Z",
       "retrievedAt": "2026-12-18T20:34:20.238Z",
       "count": 676
     }
